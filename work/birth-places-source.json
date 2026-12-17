@@ -1,0 +1,14 @@
+{
+  "source": "https://download.geonames.org/export/dump/",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Place coordinates and time zones: GeoNames, CC BY 4.0.",
+  "selection": "1,500 most populous non-PPLX populated places, national capitals present in cities15000, and Cambridge UK",
+  "count": 1606,
+  "coordinates": "WGS84 latitude north positive, longitude east positive; city-centre approximations",
+  "schema": [
+    "label",
+    "latitude",
+    "longitude",
+    "timeZone"
+  ]
+}

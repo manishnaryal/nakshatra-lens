@@ -1,0 +1,868 @@
+<div id="planetary-compass">
+  <style>
+    :root:has(#planetary-compass) { --background: light-dark(#faf8f4, #1c1b18); --color-background-primary: light-dark(#faf8f4, #1c1b18); background: var(--background); }
+    :root:has(#planetary-compass[data-reader-theme="dark"]), :root:has(#planetary-compass[data-reader-theme="light"]) {
+      --foreground: light-dark(#1a1c1f, #eceae4); --card: light-dark(#f2efe9, #292620); --card-foreground: var(--foreground);
+      --popover: light-dark(#faf8f4, #302c25); --popover-foreground: var(--foreground);
+      --primary: light-dark(#292724, #ece9e2); --primary-foreground: light-dark(#faf8f4, #1c1b18);
+      --secondary: light-dark(#f0ede7, #302d27); --secondary-foreground: var(--foreground);
+      --muted: light-dark(#eae6df, #363229); --muted-foreground: light-dark(#68645d, #bcb6aa);
+      --accent: light-dark(#eee9df, #353129); --accent-foreground: var(--foreground);
+      --destructive: light-dark(#a44312, #ffb27f); --border: color-mix(in srgb, var(--foreground) 17%, transparent);
+      --input: var(--border); --ring: color-mix(in srgb, var(--foreground) 40%, transparent);
+    }
+    :root:has(#planetary-compass[data-reader-theme="dark"]) { color-scheme: dark; }
+    :root:has(#planetary-compass[data-reader-theme="light"]) { color-scheme: light; }
+    #planetary-compass { color: var(--foreground); background: var(--background); display: grid; gap: calc(var(--font-size-base) * .75); width: 100%; margin-inline: auto; }
+    #planetary-compass { --pc-direct: light-dark(#16834a, #62d891); --pc-retrograde: light-dark(#cb3a40, #ff767c); --pc-friend: light-dark(#e9ddff, #49345f); --pc-enemy: light-dark(#ffed9a, #66551b); }
+    #planetary-compass .pc-panel, #planetary-compass .pc-section { display: grid; gap: calc(var(--font-size-base) * .75); min-width: 0; }
+    #planetary-compass .pc-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--font-size-base) * 1); padding-right: 90px; }
+    #planetary-compass .pc-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--font-size-base) * 1); }
+    #planetary-compass .pc-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: calc(var(--font-size-base) * .75); }
+    #planetary-compass .pc-field { flex: 0 1 240px; min-width: 0; }
+    #planetary-compass .pc-field-planet { flex-basis: 290px; }
+    #planetary-compass .pc-field-date { flex-basis: 185px; }
+    #planetary-compass .pc-field-profile { flex-basis: 280px; }
+    #planetary-compass .pc-toggles { display: flex; flex-wrap: wrap; align-items: center; align-self: end; gap: calc(var(--font-size-base) * .75); }
+    #planetary-compass .pc-birth-fields { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: calc(var(--font-size-base) * .75); }
+    #planetary-compass .pc-birth-place { grid-column: span 2; }
+    #planetary-compass .pc-disclosure-body { margin-top: calc(var(--font-size-base) * .75); }
+    #planetary-compass .pc-chart-row { display: grid; grid-template-columns: minmax(740px, 2fr) minmax(0, 3fr); align-items: start; gap: calc(var(--font-size-base) * 1.5); }
+    #planetary-compass .pc-secondary { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: start; gap: calc(var(--font-size-base) * 2); }
+    #planetary-compass .pc-house-active { background: var(--accent); color: var(--accent-foreground); }
+    #planetary-compass .pc-wheel-column, #planetary-compass .pc-side { min-width: 0; display: grid; gap: calc(var(--font-size-base) * .75); }
+    #planetary-compass .pc-side { grid-template-columns: minmax(0,1fr); }
+    #planetary-compass #pc-drishti-table { min-width: 0; }
+    #planetary-compass .pc-house-table { min-width: 1100px; width: 100%; table-layout: fixed; }
+    #planetary-compass .pc-column-house { width: 13%; }
+    #planetary-compass .pc-column-occupants, #planetary-compass .pc-column-incoming { width: 8%; }
+    #planetary-compass .pc-column-effects { width: 28%; }
+    #planetary-compass .pc-column-interpretation { width: 25%; }
+    #planetary-compass .pc-column-remedies { width: 18%; }
+    #planetary-compass .pc-reading-label { font-weight: 500; }
+    #planetary-compass .pc-house-name { font-size: calc(var(--font-size-base) * 1.12); font-weight: 500; overflow-wrap: anywhere; }
+    #planetary-compass { --pc-supportive: light-dark(#16733f, #87d9a6); --pc-caution: light-dark(#856100, #f0d46b); --pc-strong-caution: light-dark(#a5450a, #ffb27f); }
+    #planetary-compass .pc-effect-supportive { color: var(--pc-supportive); }
+    #planetary-compass .pc-effect-caution { color: var(--pc-caution); }
+    #planetary-compass .pc-effect-strong-caution { color: var(--pc-strong-caution); }
+    #planetary-compass .pc-effect-neutral, #planetary-compass [data-reading-kind="combined"], #planetary-compass [data-reading-kind="daily"], #planetary-compass .pc-practical-response { color: var(--foreground); }
+    #planetary-compass .pc-remedy-primary { margin-top: 0; }
+    #planetary-compass .pc-reading-block, #planetary-compass .pc-reading-content { display: grid; gap: calc(var(--font-size-base) * .35); }
+    #planetary-compass .pc-reading-content { gap: calc(var(--font-size-base) * .75); margin-top: calc(var(--font-size-base) * .5); }
+    #planetary-compass .pc-reading-details { margin-top: calc(var(--font-size-base) * .5); }
+    #planetary-compass .pc-effect + .pc-effect { margin-top: calc(var(--font-size-base) * .25); }
+    #planetary-compass .pc-remedy-links { display: flex; flex-wrap: wrap; gap: calc(var(--font-size-base) * .5); }
+    #planetary-compass .pc-chart-date { display: grid; gap: calc(var(--font-size-base) * .25); }
+    #planetary-compass .pc-dasha-period { display: grid; gap: calc(var(--font-size-base) * .75); margin-top: calc(var(--font-size-base) * .75); }
+    #planetary-compass .pc-dasha-summary { display: flex; flex-wrap: wrap; gap: calc(var(--font-size-base) * .5); align-items: baseline; }
+    #planetary-compass .pc-dasha-list { display: grid; gap: calc(var(--font-size-base) * .75); }
+    #planetary-compass .pc-subperiod { display: grid; gap: calc(var(--font-size-base) * .25); padding-block: calc(var(--font-size-base) * .5); border-bottom: 1px solid var(--border); }
+    @media(max-width: 1100px) { #planetary-compass .pc-chart-row, #planetary-compass .pc-secondary { grid-template-columns: minmax(0,1fr); } }
+    @media(max-width: 1864px) { #planetary-compass .pc-chart-row { grid-template-columns: minmax(0,1fr); } }
+    @media(max-width: 700px) { #planetary-compass .pc-birth-fields { grid-template-columns: repeat(2,minmax(0,1fr)); } #planetary-compass .pc-field { flex: 1 1 220px; } }
+    @media(max-width: 420px) { #planetary-compass .pc-birth-fields { grid-template-columns: minmax(0,1fr); } #planetary-compass .pc-birth-place { grid-column: auto; } }
+    #planetary-compass .pc-heading { display: grid; gap: calc(var(--font-size-base) * .25); }
+    #planetary-compass .pc-range { display: grid; gap: calc(var(--font-size-base) * .5); }
+    #planetary-compass .pc-endpoints { display: flex; justify-content: space-between; }
+    #planetary-compass .pc-extra { display: grid; gap: calc(var(--font-size-base) * .5); }
+    #planetary-compass .pc-wheel { width: 100%; max-width: 760px; justify-self: center; }
+    #planetary-compass .pc-wheel:has(.pc-house-chart) { max-width: 920px; }
+    #planetary-compass .pc-wheel svg { display: block; width: 100%; overflow: visible; }
+    #planetary-compass .pc-chart text { font-family: inherit; font-size: var(--font-size-base); font-weight: 400; fill: var(--foreground); }
+    #planetary-compass .pc-chart text.text-small { font-size: calc(var(--font-size-base) * .857143); }
+    #planetary-compass .pc-chart .pc-sector { fill: var(--muted); fill-opacity: .5; stroke: none; pointer-events: none; }
+    #planetary-compass .pc-chart .pc-sector.pc-highlight { fill: var(--foreground); fill-opacity: .06; }
+    #planetary-compass .pc-chart .pc-structure { stroke: var(--border); stroke-width: 1; fill: none; pointer-events: none; }
+    #planetary-compass .pc-chart .pc-leader { stroke: var(--muted-foreground); stroke-opacity: .45; stroke-width: 1; fill: none; pointer-events: none; }
+    #planetary-compass .pc-chart .pc-selected-line { stroke: var(--foreground); stroke-opacity: .6; stroke-width: 1.5; }
+    #planetary-compass .pc-chart .pc-label-bg { fill: var(--background); stroke: none; }
+    #planetary-compass .pc-chart .pc-point { fill: var(--pc-direct); stroke: var(--background); stroke-width: 1.5; }
+    #planetary-compass .pc-chart .pc-planet-glyph { font-family: 'Segoe UI Symbol', 'Noto Sans Symbols 2', sans-serif; }
+    #planetary-compass .pc-chart .pc-point[data-motion="retrograde"] { fill: var(--pc-retrograde); }
+    #planetary-compass .pc-chart .pc-birth { fill: var(--background); stroke: var(--pc-direct); stroke-width: 2; }
+    #planetary-compass .pc-chart .pc-birth[data-motion="retrograde"] { stroke: var(--pc-retrograde); }
+    #planetary-compass .pc-chart .pc-selection-outline { fill: none; stroke: var(--foreground); stroke-opacity: .6; stroke-width: 1; pointer-events: none; }
+    #planetary-compass .pc-detail { display: grid; gap: calc(var(--font-size-base) * .25); }
+    #planetary-compass .pc-events { display: grid; gap: calc(var(--font-size-base) * .5); }
+    #planetary-compass .pc-event { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(var(--font-size-base) * .5); }
+    #planetary-compass .pc-event-text { display: grid; gap: calc(var(--font-size-base) * .25); }
+    #planetary-compass .pc-legend { display: flex; flex-wrap: wrap; gap: calc(var(--font-size-base) * 1); justify-content: center; }
+    #planetary-compass .pc-swatch { display: inline-block; width: 9px; height: 9px; margin-right: 5px; background: var(--pc-direct); border-radius: 50%; }
+    #planetary-compass .pc-swatch-birth { background: transparent; border: 2px solid var(--foreground); border-radius: 0; transform: rotate(45deg); }
+    #planetary-compass .pc-swatch-retro { background: var(--pc-retrograde); }
+    #planetary-compass .pc-swatch-friend, #planetary-compass .pc-swatch-enemy { width: 15px; height: 11px; border-radius: 3px; }
+    #planetary-compass .pc-swatch-friend { background: var(--pc-friend); }
+    #planetary-compass .pc-swatch-enemy { background: var(--pc-enemy); }
+    #planetary-compass .pc-planet-entry { display: flex; width: fit-content; align-items: center; gap: 5px; padding-inline: 4px; margin-block: 2px; border-radius: 3px; color: var(--foreground); }
+    #planetary-compass .pc-planet-entry[data-relation="enemy"] { background: var(--pc-enemy); }
+    #planetary-compass .pc-planet-entry[data-relation="friend"], #planetary-compass .pc-planet-entry[data-relation="own"] { background: var(--pc-friend); }
+    #planetary-compass .pc-motion-dot { display: inline-block; width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--pc-direct); fill: var(--pc-direct); }
+    #planetary-compass .pc-motion-dot[data-motion="retrograde"] { background: var(--pc-retrograde); fill: var(--pc-retrograde); }
+    #planetary-compass [hidden] { display: none !important; }
+  </style>
+  <header class="pc-header">
+  <div class="pc-heading">
+    <h2>Planetary positions</h2>
+    <span class="text-small text-muted">Geocentric zodiac · 2026–2027 transits</span>
+  </div>
+  <div class="pc-header-actions">
+  <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pc-night-reading"><span class="form-check-label">Night reading</span></label>
+  <div class="nav nav-pills" role="tablist" aria-label="Chart view">
+    <button class="nav-link active" id="pc-tab-transit" type="button" role="tab" aria-controls="pc-main-panel" aria-selected="true">Transits</button>
+    <button class="nav-link" id="pc-tab-birth" type="button" role="tab" aria-controls="pc-main-panel" aria-selected="false">Birth chart</button>
+  </div>
+  </div>
+  </header>
+  <section id="pc-main-panel" class="pc-panel" role="tabpanel" aria-labelledby="pc-tab-transit">
+  <div class="pc-toolbar">
+    <div class="pc-field">
+    <label class="form-label">Astrology system
+      <select class="form-select" id="pc-system">
+        <option value="sidereal">Vedic / sidereal · Lahiri</option>
+        <option value="tropical">Western / tropical</option>
+      </select>
+    </label>
+    </div>
+    <div class="pc-field">
+    <label class="form-label">House system
+      <select class="form-select" id="pc-house-system">
+        <option value="whole-sign">Whole sign · Vedic drishti</option>
+        <option value="placidus">Placidus · reference style</option>
+      </select>
+    </label>
+    </div>
+    <div class="pc-field pc-field-planet">
+      <label class="form-label"><span id="pc-planet-label">Selected planet</span>
+        <select class="form-select" id="pc-planet"></select>
+      </label>
+    </div>
+    <div id="pc-transit-controls" class="pc-field pc-field-date">
+    <label class="form-label">Transit date
+      <input class="form-control" id="pc-date" type="date" min="2026-01-01" max="2027-12-31" value="2026-11-16">
+    </label>
+  </div>
+  <div class="pc-field pc-field-profile">
+    <label class="form-label">Saved birth profile
+      <select class="form-select" id="pc-profile" aria-label="Load a saved birth profile"><option value="">No saved profiles</option></select>
+    </label>
+  </div>
+  <div class="pc-toggles">
+    <label class="form-check"><input class="form-check-input" type="checkbox" id="pc-show-houses" checked><span class="form-check-label">House labels</span></label>
+    <label class="form-check" id="pc-compare-control"><input class="form-check-input" type="checkbox" id="pc-compare"><span class="form-check-label">Birth overlay</span></label>
+    <button type="button" class="btn btn-ghost" id="pc-edit-birth">Edit birth details</button>
+  </div>
+  </div>
+  <div id="pc-birth-controls" class="pc-section" hidden>
+  <details id="pc-birth-editor">
+    <summary class="cursor-interaction">Birth details · <span id="pc-birth-summary" class="text-small text-muted">Add date, time and place</span></summary>
+    <div class="pc-section pc-disclosure-body">
+    <div class="pc-birth-fields">
+    <label class="form-label">Date of birth
+      <input class="form-control" id="pc-birth-date" type="date" min="1900-01-01" max="2026-11-16" aria-describedby="pc-birth-note">
+    </label>
+    <label class="form-label">Local birth time
+      <input class="form-control" id="pc-birth-time" type="time">
+    </label>
+      <div class="pc-birth-place"><label class="form-label">Birthplace · search a city
+        <input class="form-control" id="pc-place" type="text" list="pc-place-options" placeholder="e.g. Cambridge, United Kingdom" autocomplete="off" maxlength="140">
+        <datalist id="pc-place-options"></datalist>
+      </label></div>
+    </div>
+    <div class="pc-birth-fields">
+      <label class="form-label">Birth time zone
+        <select class="form-select" id="pc-zone-mode"><option value="manual">Enter UTC offset manually</option><option value="city" disabled>Use selected city's time zone</option></select>
+      </label>
+      <label class="form-label">Latitude · north + / south −
+        <input class="form-control" id="pc-latitude" type="number" min="-89.9999" max="89.9999" step="any" placeholder="e.g. 52.205">
+      </label>
+      <label class="form-label">Longitude · east + / west −
+        <input class="form-control" id="pc-longitude" type="number" min="-180" max="180" step="any" placeholder="e.g. 0.119">
+      </label>
+        <label class="form-label">UTC offset at birth · hours
+          <input class="form-control" id="pc-offset" type="number" min="-12" max="14" step="any" value="0" placeholder="e.g. 5.5">
+        </label>
+    </div>
+    <span id="pc-zone-note" class="text-small text-muted">Use the UTC offset in effect on the birth date, including daylight saving.</span>
+    <span id="pc-birth-note" class="text-small text-muted" hidden></span>
+    <div class="viz-row"><button class="btn btn-primary" id="pc-save-profile" type="button">Save profile</button><button class="btn" id="pc-birth-done" type="button">Done</button><button class="btn btn-ghost" id="pc-remove-profile" type="button" hidden>Remove saved profile</button></div>
+    </div>
+  </details>
+  </div>
+  <span id="pc-profile-status" class="text-small" role="status" aria-live="polite" hidden></span>
+  <span id="pc-error" class="text-small text-destructive" role="alert" hidden></span>
+  <div id="pc-birth-empty" class="text-muted" hidden>Enter a birth date to see the birth chart. Add the local birth time and birthplace to calculate houses.</div>
+  <div id="pc-chart-content" class="pc-section">
+  <div class="pc-chart-row">
+    <div class="pc-wheel-column">
+      <div class="pc-chart-date"><h3 id="pc-chart-date"></h3><span class="text-small text-muted" id="pc-chart-time"></span><span id="pc-house-focus" class="text-small" aria-live="polite" hidden></span></div>
+      <div class="pc-detail" aria-live="polite" aria-atomic="true">
+        <span id="pc-detail" class="tabular-nums"></span>
+        <span id="pc-comparison" class="text-small tabular-nums" hidden></span>
+      </div>
+      <div id="pc-wheel" class="pc-wheel"></div>
+      <div id="pc-legend" class="pc-legend text-small"></div>
+      <div id="pc-transit-range" class="pc-range">
+        <label class="form-label" for="pc-slider">Move through time · <span id="pc-current-date" class="tabular-nums"></span></label>
+        <input class="form-range" id="pc-slider" type="range" min="0" max="729" step="1" value="319" aria-label="Transit date, one day per step">
+        <div id="pc-date-ticks"></div>
+        <div class="viz-row">
+          <button type="button" class="btn" id="pc-prev-day">Previous day</button>
+          <button type="button" class="btn" id="pc-next-day">Next day</button>
+        </div>
+      </div>
+      <details><summary class="cursor-interaction text-small">Chart details</summary><span id="pc-house-note" class="text-small text-muted"></span></details>
+    </div>
+    <aside class="pc-side" aria-labelledby="pc-drishti-title">
+      <h3 id="pc-drishti-title">House influences</h3>
+      <span id="pc-drishti-note" class="text-small text-muted"></span>
+      <button type="button" class="btn" id="pc-use-vedic" hidden>Use Vedic + whole-sign houses</button>
+      <div id="pc-drishti-table"></div>
+    </aside>
+  </div>
+  </div>
+  <div class="pc-secondary">
+  <section id="pc-motion" data-viz-composition>
+    <div class="pc-events">
+      <div class="viz-row">
+        <button type="button" class="btn" id="pc-next-retro">Next retrograde start</button>
+        <button type="button" class="btn" id="pc-next-direct">Next direct start</button>
+      </div>
+      <span id="pc-station-note" class="text-small tabular-nums" aria-live="polite"></span>
+      <span id="pc-motion-key" class="text-small text-muted">Rising line = direct · falling line = retrograde · day 0 = selected transit date</span>
+      <div data-viz-container></div>
+      <span id="pc-motion-loading" class="text-small text-muted">Loading motion plot…</span>
+    </div>
+    <script type="application/json" data-viz-chart id="pc-motion-config">__MOTION_INITIAL__</script>
+  </section>
+  <div class="pc-section">
+  <details id="pc-dashas">
+    <summary class="cursor-interaction">Vimshottari dashas</summary>
+    <div class="pc-section pc-disclosure-body">
+      <span id="pc-dasha-note" class="text-small text-muted"></span>
+      <div id="pc-dasha-calculation" class="pc-detail"></div>
+      <div id="pc-dasha-periods" class="pc-dasha-list"></div>
+    </div>
+  </details>
+  <div id="pc-next" class="pc-events">
+    <h3 id="pc-next-title">Next changes</h3>
+    <div id="pc-events" class="pc-events"></div>
+  </div>
+  </div>
+  </div>
+  <details>
+  <summary class="cursor-interaction text-small">Calculation notes and sources</summary>
+  <div class="pc-section pc-disclosure-body">
+  <div class="text-small text-muted">℞ Retrograde · Rahu / Ketu = mean lunar nodes · House meanings and dasha themes are traditional interpretations, not guaranteed outcomes.</div>
+  <div class="text-small text-muted">Label colors use the planet's natural relationship to the ruler of its occupied sidereal sign: yellow = enemy; lavender = friendly or own sign. Neutral signs are unshaded. This is separate from house number, exaltation, debilitation, and temporary friendship. Rahu, Ketu, and outer planets are unclassified. <a href="https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=49" target="_blank" rel="noopener">Natural friendship reference · Table 7</a>.</div>
+  <div class="text-small text-muted">Place coordinates and time zones: <a href="https://www.geonames.org/about.html" target="_blank" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</div>
+  </div>
+  </details>
+  </section>
+</div>
+<script type="application/json" id="pc-data">__EPHEMERIS_DATA__</script>
+<script type="application/json" id="pc-places">__BIRTH_PLACES__</script>
+<script>
+(() => {
+  'use strict';
+  const Astronomy=(() => {
+    const module={exports:{}};
+    const exports=module.exports;
+/*__ASTRONOMY_ENGINE__*/
+    return module.exports;
+  })();
+/*__DECODE_EPHEMERIS__*/
+/*__MOTION_MODEL__*/
+/*__HOUSE_MODEL__*/
+/*__BIRTH_TIME__*/
+/*__PLANET_STYLE__*/
+/*__HOUSE_WHEEL__*/
+/*__VEDIC_MODEL__*/
+/*__HOUSE_INTERPRETATION__*/
+/*__TRADITIONAL_PRACTICES__*/
+/*__HOUSE_OVERVIEW__*/
+/*__DATE_TICKS__*/
+  const root = document.getElementById('planetary-compass');
+  if(!root)return;
+  const runtimeKey=Symbol.for('planetary-compass.runtime');
+  const previousRuntime=window[runtimeKey];
+  if(typeof previousRuntime?.destroy==='function')previousRuntime.destroy();
+  else if(typeof root.__pcCleanup==='function')root.__pcCleanup();
+  const lifecycle=new AbortController();
+  const listen=(target,event,handler)=>target.addEventListener(event,handler,{signal:lifecycle.signal});
+  const get = id => root.querySelector('#pc-' + id);
+  const data = decodePlanetaryEphemeris(JSON.parse(document.getElementById('pc-data').textContent));
+  const places = JSON.parse(document.getElementById('pc-places').textContent);
+  const names = data.bodies;
+  const shortNames = ['Su','Mo','Me','Ve','Ma','Ju','Sa','Ur','Ne','Pl','Ra','Ke'];
+  const signs = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+  const shortSigns = ['Ari','Tau','Gem','Can','Leo','Vir','Lib','Sco','Sag','Cap','Aqu','Pis'];
+  const signGlyphs = ['♈︎','♉︎','♊︎','♋︎','♌︎','♍︎','♎︎','♏︎','♐︎','♑︎','♒︎','♓︎'];
+  const houseNames = ['Self','Resources','Communication','Home','Creativity','Daily life','Partnerships','Shared resources','Exploration','Career','Community','Inner life'];
+  const dayMs = 86400000;
+  const startMs = Date.parse(data.start);
+  const today = '2026-11-16';
+  const mod = n => ((n % 360) + 360) % 360;
+  const delta = (a,b) => mod(b-a+180)-180;
+  const fmtDate = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const fmtFullDate = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+  const fmtTime = new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'UTC'});
+  const previousState=previousRuntime?.state||root.__pcState;
+  const state = {system:'sidereal',day:319,planet:2,view:'transit',tab:'transit',compare:false,birthDate:'',birthTime:'',offset:'0',place:'',latitude:'',longitude:'',birthZone:'',zoneMode:'manual',houseSystem:'whole-sign',showHouses:true,focusHouse:null,profiles:[],nightReading:null,...previousState};
+  const readerBaseTheme=previousRuntime&&Object.hasOwn(previousRuntime,'readerBaseTheme')?previousRuntime.readerBaseTheme:document.documentElement.getAttribute('data-theme');
+  const readerBaseScheme=previousRuntime?.readerBaseScheme??document.documentElement.style.colorScheme;
+  const readingPreference=window.matchMedia('(prefers-color-scheme: dark)');
+  function applyReadingTheme() {
+    const manual=typeof state.nightReading==='boolean',theme=manual?(state.nightReading?'dark':'light'):'auto';
+    if(root.dataset.readerTheme!==theme){
+      root.dataset.readerTheme=theme;
+      if(manual){document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;}
+      else {if(readerBaseTheme===null)document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',readerBaseTheme);document.documentElement.style.colorScheme=readerBaseScheme;}
+    }
+    get('night-reading').checked=manual?state.nightReading:document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&readingPreference.matches);
+  }
+  const hasPlanet=()=>Number.isInteger(state.planet)&&state.planet>=0&&state.planet<names.length;
+  if(state.planet!==null&&!hasPlanet())state.planet=2;
+  root.__pcState=state;
+  const instanceId='pc-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  const localOrigins=root.__pcOrigins||(root.__pcOrigins=new Set());
+  localOrigins.add(instanceId);while(localOrigins.size>8)localOrigins.delete(localOrigins.values().next().value);
+  let birthCache = null;
+  let houseCache = null;
+  let birthTimeCache = null;
+  let dashaCache = null;
+  let dashaDisplayKey = '';
+  let lastWidth = 0;
+  let savedTimer = null;
+  let frame = null;
+  let lastLayout = new Map();
+  let layoutMode = '';
+  let dateTicks=null;
+  let tabObserver=null;
+  let wheelObserver=null;
+  let chart=null;
+  let profileSaving=false;
+  const profileFields=['birthDate','birthTime','place','latitude','longitude','offset','birthZone','zoneMode'];
+  function normalizeProfile(raw) {
+    if(!raw||typeof raw!=='object')return null;
+    const result={id:raw.id};
+    if(typeof result.id!=='string'||!/^[-a-zA-Z0-9]{1,48}$/.test(result.id))return null;
+    for(const field of profileFields){if(typeof raw[field]!=='string')return null;result[field]=raw[field].trim();}
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(result.birthDate)||result.birthDate<'1900-01-01'||result.birthDate>today)return null;
+    const date=new Date(result.birthDate+'T12:00:00Z');
+    if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==result.birthDate)return null;
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(result.birthTime)||!result.place||result.place.length>140)return null;
+    if(!['manual','city'].includes(result.zoneMode)||result.birthZone.length>80)return null;
+    if(result.zoneMode==='city'){try{if(!result.birthZone)return null;new Intl.DateTimeFormat('en',{timeZone:result.birthZone});}catch{return null;}}
+    for(const field of ['latitude','longitude','offset']){
+      if(!result[field]||result[field].length>24||!Number.isFinite(Number(result[field])))return null;
+      result[field]=String(Number(result[field]));
+    }
+    if(Math.abs(Number(result.latitude))>=90||Math.abs(Number(result.longitude))>180||Number(result.offset)<-12||Number(result.offset)>14)return null;
+    return result;
+  }
+  function profileFingerprint(profile){return JSON.stringify(profileFields.map(field=>profile[field]));}
+  function currentProfile(){return normalizeProfile({id:'current',...Object.fromEntries(profileFields.map(field=>[field,state[field]]))});}
+  function matchingProfile(){const current=currentProfile();return current?state.profiles.find(p=>profileFingerprint(p)===profileFingerprint(current)):undefined;}
+  function profileLabel(profile){return fmtFullDate.format(new Date(profile.birthDate+'T12:00:00Z'))+' · '+profile.birthTime+' · '+profile.place;}
+  function readProfiles(tuples){
+    const result=[],seenIds=new Set(),seenDetails=new Set();
+    if(!Array.isArray(tuples))return result;
+    for(const tuple of tuples.slice(0,40)){
+      if(!Array.isArray(tuple)||tuple.length!==profileFields.length+1)continue;
+      const profile=normalizeProfile({id:tuple[0],...Object.fromEntries(profileFields.map((field,index)=>[field,tuple[index+1]]))});
+      if(!profile||seenIds.has(profile.id)||seenDetails.has(profileFingerprint(profile)))continue;
+      seenIds.add(profile.id);seenDetails.add(profileFingerprint(profile));result.push(profile);
+    }
+    return result;
+  }
+  function packProfiles(){return state.profiles.map(profile=>[profile.id,...profileFields.map(field=>profile[field])]);}
+  function renderProfiles(){
+    const select=get('profile'),active=matchingProfile(),signature=JSON.stringify(packProfiles());
+    if(select.dataset.profiles!==signature){
+      select.replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.disabled=true;placeholder.textContent=state.profiles.length?'Choose a saved profile':'No saved profiles';select.appendChild(placeholder);
+      for(const profile of state.profiles){const option=document.createElement('option');option.value=profile.id;option.textContent=profileLabel(profile);select.appendChild(option);}
+      select.dataset.profiles=signature;
+    }
+    select.value=active?.id||'';select.disabled=!state.profiles.length;
+    if(active)select.setAttribute('data-tooltip',profileLabel(active));else select.removeAttribute('data-tooltip');
+    get('remove-profile').hidden=!active;get('remove-profile').disabled=profileSaving;get('save-profile').disabled=profileSaving;
+  }
+  function profileMessage(text,error=false){const status=get('profile-status');status.textContent=text;status.hidden=false;status.className='text-small'+(error?' text-destructive':'');status.setAttribute('role',error?'alert':'status');}
+  get('planet').replaceChildren();
+  get('motion').querySelector('[data-viz-container]').replaceChildren();
+  get('motion-loading').hidden=false;
+  const noneOption=document.createElement('option');noneOption.value='none';noneOption.textContent='None';get('planet').appendChild(noneOption);
+  names.forEach((name,i) => {
+    const opt = document.createElement('option'); opt.value=String(i); opt.textContent=name; get('planet').appendChild(opt);
+  });
+
+  function readState(saved) {
+    const flat=saved&&typeof saved==='object'&&!Object.hasOwn(saved,'modelContent')&&!Object.hasOwn(saved,'privateContent')?saved:{};
+    const m=saved?.modelContent || flat, p=saved?.privateContent || flat;
+    if(['sidereal','tropical'].includes(m.system)) state.system=m.system;
+    if(Number.isInteger(p.day) && p.day>=0 && p.day<730) state.day=p.day;
+    else if(typeof m.transitDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(m.transitDate)){
+      const restoredDay=(Date.parse(m.transitDate+'T12:00:00Z')-startMs)/dayMs;
+      if(Number.isInteger(restoredDay)&&restoredDay>=0&&restoredDay<data.count&&dateString(restoredDay)===m.transitDate)state.day=restoredDay;
+    }
+    const selected=Object.hasOwn(m,'planetIndex')?m.planetIndex:m.planet;
+    if(selected===null||selected==='none')state.planet=null;
+    else if(Number.isInteger(selected)&&selected>=0&&selected<names.length)state.planet=selected;
+    if(['transit','birth','compare'].includes(m.view)) state.view=m.view;
+    state.tab=['transit','birth'].includes(m.tab)?m.tab:(m.view==='birth'?'birth':'transit');
+    state.compare=typeof p.compare==='boolean'?p.compare:m.view==='compare';
+    if(typeof p.birthDate==='string') state.birthDate=p.birthDate;
+    if(typeof p.birthTime==='string') state.birthTime=p.birthTime;
+    if(typeof p.offset==='string') state.offset=p.offset;
+    for(const key of ['place','latitude','longitude','birthZone'])if(typeof p[key]==='string')state[key]=p[key];
+    if(['manual','city'].includes(p.zoneMode))state.zoneMode=p.zoneMode;
+    if(['whole-sign','placidus'].includes(p.houseSystem))state.houseSystem=p.houseSystem;
+    if(typeof p.showHouses==='boolean')state.showHouses=p.showHouses;
+    if(typeof p.nightReading==='boolean'||p.nightReading===null)state.nightReading=p.nightReading;
+    if(Object.hasOwn(p,'profiles'))state.profiles=readProfiles(p.profiles);
+    if(p.focusHouse===null)state.focusHouse=null;
+    else if(Number.isInteger(p.focusHouse)&&p.focusHouse>=1&&p.focusHouse<=12)state.focusHouse=p.focusHouse;
+  }
+  function stateSnapshot() {
+    return {modelContent:{system:state.system,transitDate:dateString(state.day),planet:hasPlanet()?names[state.planet]:null,planetIndex:state.planet,view:state.view,tab:state.tab,houseSystem:state.houseSystem,focusHouse:state.focusHouse},privateContent:{day:state.day,birthDate:state.birthDate,birthTime:state.birthTime,offset:state.offset,place:state.place,latitude:state.latitude,longitude:state.longitude,birthZone:state.birthZone,zoneMode:state.zoneMode,houseSystem:state.houseSystem,showHouses:state.showHouses,compare:state.compare,focusHouse:state.focusHouse,profiles:packProfiles(),nightReading:state.nightReading,origin:instanceId}};
+  }
+  async function persistState() {
+    if(!window.openai?.setWidgetState)throw Error('Profile storage is unavailable in this view.');
+    const snapshot=stateSnapshot();
+    if(new TextEncoder().encode(JSON.stringify(snapshot)).length>15360)throw Error('Saved-profile storage is full. Remove an older profile before adding another.');
+    await window.openai.setWidgetState(snapshot);
+  }
+  function save() {
+    clearTimeout(savedTimer);
+    savedTimer=setTimeout(() => {
+      persistState().catch(()=>{});
+    },180);
+  }
+  async function saveBirthProfile() {
+    if(profileSaving)return;
+    const profile=currentProfile();
+    if(!profile){profileMessage('Add a valid birth date, local time, place, coordinates and time zone before saving.',true);selectTab('birth');get('birth-editor').open=true;return;}
+    try{const birth=getBirth();if(!birth||birth.estimated)throw Error('Enter the local birth time before saving.');}catch(error){profileMessage(error.message,true);return;}
+    const previous=state.profiles;
+    if(!matchingProfile()){
+      if(state.profiles.length>=40){profileMessage('You have 40 saved profiles. Remove an older profile before saving another.',true);return;}
+      profile.id='birth-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
+      state.profiles=[...state.profiles,profile];
+    }
+    if(new TextEncoder().encode(JSON.stringify(stateSnapshot())).length>15360){state.profiles=previous;profileMessage('Saved-profile storage is full. Remove an older profile before saving another.',true);return;}
+    profileSaving=true;renderProfiles();clearTimeout(savedTimer);profileMessage('Saving '+profileLabel(profile)+'…');
+    try{await persistState();profileMessage('Saved · '+profileLabel(profile));}
+    catch(error){profileMessage('Could not persist this profile. It is available for this session; use Save profile to retry.',true);}
+    finally{profileSaving=false;renderProfiles();}
+  }
+  async function removeBirthProfile() {
+    const profile=matchingProfile();if(!profile||profileSaving)return;
+    const previous=state.profiles;state.profiles=state.profiles.filter(p=>p.id!==profile.id);profileSaving=true;renderProfiles();clearTimeout(savedTimer);
+    try{await persistState();profileMessage('Removed saved profile · '+profileLabel(profile)+'. Current birth details remain available.');}
+    catch(error){state.profiles=previous;profileMessage('Could not remove the saved profile. Please try again.',true);}
+    finally{profileSaving=false;renderProfiles();}
+  }
+  function dateString(day) {return new Date(startMs+day*dayMs).toISOString().slice(0,10);}
+  function syncControls() {
+    get('system').value=state.system; get('date').value=dateString(state.day); get('slider').value=String(state.day);
+    get('planet').value=hasPlanet()?String(state.planet):'none'; get('birth-date').value=state.birthDate;
+    get('birth-time').value=state.birthTime; get('offset').value=state.offset;
+    get('place').value=state.place;get('latitude').value=state.latitude;get('longitude').value=state.longitude;
+    get('zone-mode').options[1].disabled=!state.birthZone;get('zone-mode').value=state.zoneMode;
+    get('house-system').value=state.houseSystem;get('show-houses').checked=state.showHouses;get('compare').checked=state.compare;
+    syncTabs();
+  }
+  function syncTabs() {
+    for(const tab of ['transit','birth']){const active=state.tab===tab;get('tab-'+tab).classList.toggle('active',active);get('tab-'+tab).setAttribute('aria-selected',String(active));}
+    get('main-panel').setAttribute('aria-labelledby','pc-tab-'+state.tab);
+  }
+  function selectTab(tab){if(state.tab===tab)return;state.tab=tab;syncTabs();update();save();}
+  function helpers(time) {
+    const rows=data.birthHelpers.monthly;
+    let lo=0,hi=rows.length-1;
+    while(hi-lo>1){const mid=(lo+hi)>>1; if(rows[mid][0]<=time)lo=mid;else hi=mid;}
+    const a=rows[lo],b=rows[hi],t=(time-a[0])/(b[0]-a[0]);
+    return {ayan:a[1]+(b[1]-a[1])*t,node:mod(a[2]+delta(a[2],b[2])*t)};
+  }
+  function birthLongitude(i, time) {
+    const d=new Date(time);
+    if(i>=10) return mod(helpers(time).node+(i===11?180:0));
+    if(i===0) return Astronomy.SunPosition(d).elon;
+    return Astronomy.Ecliptic(Astronomy.GeoVector(names[i],d,true)).elon;
+  }
+  function getBirth() {
+    if(!state.birthDate) return null;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(state.birthDate)||state.birthDate<'1900-01-01'||state.birthDate>today) throw Error('Enter a birth date from 1 Jan 1900 through 16 Nov 2026.');
+    const dateCheck=new Date(state.birthDate+'T12:00:00Z');
+    if(!Number.isFinite(dateCheck.getTime())||dateCheck.toISOString().slice(0,10)!==state.birthDate) throw Error('Enter a valid birth date.');
+    const time=state.birthTime||'12:00';
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw Error('Enter a valid birth time or leave it blank for noon UTC.');
+    let offset=state.birthTime?Number(state.offset):0;
+    let utc;
+    if(state.birthTime&&state.zoneMode==='city'){
+      const key=state.birthDate+'|'+state.birthTime+'|'+state.birthZone;
+      if(!birthTimeCache||birthTimeCache.key!==key)birthTimeCache={key,...resolveBirthTime({date:state.birthDate,time:state.birthTime,timeZone:state.birthZone})};
+      utc=birthTimeCache.utcMs;offset=birthTimeCache.offsetHours;
+      get('offset').value=String(Number(offset.toFixed(8)));
+    }else{
+      if(state.birthTime&&(state.offset.trim()===''||!Number.isFinite(offset)||offset < -12||offset>14)) throw Error('Enter the UTC offset at birth, between −12 and +14 hours.');
+      utc=Date.parse(state.birthDate+'T'+time+':00Z')-offset*3600000;
+    }
+    const key=utc;
+    if(!birthCache||birthCache.key!==key) {
+      const halfStep=dayMs/48;
+      const tropical=names.map((_,i)=>[birthLongitude(i,utc),delta(birthLongitude(i,utc-halfStep),birthLongitude(i,utc+halfStep))/(2*halfStep/dayMs)]);
+      const h=helpers(utc), aSpeed=(helpers(utc+halfStep).ayan-helpers(utc-halfStep).ayan)/(2*halfStep/dayMs);
+      birthCache={key,utc,tropical,sidereal:tropical.map(([lon,speed])=>[mod(lon-h.ayan),speed-aSpeed])};
+    }
+    return {...birthCache,offsetHours:offset,estimated:!state.birthTime};
+  }
+  function getHouses(birth) {
+    if(!birth||birth.estimated||state.latitude.trim()===''||state.longitude.trim()==='')return null;
+    const latitude=Number(state.latitude),longitude=Number(state.longitude);
+    if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>=90||Math.abs(longitude)>180)throw Error('Enter valid birthplace coordinates: latitude between −90 and +90, longitude between −180 and +180.');
+    const key=[birth.utc,latitude,longitude,state.system,state.houseSystem].join('|');
+    if(!houseCache||houseCache.key!==key)houseCache={key,result:calculateBirthHouses({utcMs:birth.utc,latitude,longitude,system:state.system,ayanamsa:helpers(birth.utc).ayan,houseSystem:state.houseSystem},Astronomy)};
+    return houseCache.result;
+  }
+  function utcOffset(value){const seconds=Math.round(Math.abs(value)*3600),h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;return 'UTC'+(value>=0?'+':'−')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+(s?':'+String(s).padStart(2,'0'):'');}
+  function position(lon, precise=true) {
+    const si=Math.floor(mod(lon)/30), v=mod(lon)%30;
+    if(!precise) return signs[si]+' '+Math.floor(v)+'°';
+    const minutes=Math.floor(v*60+0.00001);
+    return signs[si]+' '+Math.floor(minutes/60)+'°'+String(minutes%60).padStart(2,'0')+'′';
+  }
+  function motion(speed) {return speed<0?'℞ Retrograde':'Direct';}
+  function details(name, point, precise=true) {return name+' · '+position(point[0],precise)+' · '+motion(point[1]);}
+
+  function update() {
+    applyReadingTheme();
+    renderProfiles();
+    let birth=null,houses=null;
+    const selected=hasPlanet();
+    state.view=state.tab==='birth'?'birth':state.compare&&selected?'compare':'transit';
+    get('error').hidden=true;
+    try {birth=getBirth();}catch(e){get('error').textContent=e.message;get('error').hidden=false;}
+    try {houses=getHouses(birth);}catch(e){get('error').textContent=e.message;get('error').hidden=false;}
+    get('transit-controls').hidden=state.tab==='birth';get('birth-controls').hidden=state.tab!=='birth';get('edit-birth').hidden=false;
+    get('planet-label').textContent=state.tab==='birth'?'Selected planet at birth':'Selected planet';
+    const summaryDate=/^\d{4}-\d{2}-\d{2}$/.test(state.birthDate)?new Date(state.birthDate+'T12:00:00Z'):null;
+    get('birth-summary').textContent=[summaryDate&&Number.isFinite(summaryDate.getTime())?fmtFullDate.format(summaryDate):state.birthDate,state.birthTime,state.place].filter(Boolean).join(' · ')||'Add date, time and place';
+    if(state.tab==='birth'&&!get('error').hidden)get('birth-editor').open=true;
+    get('transit-range').hidden=state.tab==='birth';
+    get('offset').disabled=state.zoneMode==='city';
+    get('zone-mode').options[1].disabled=!state.birthZone;
+    get('zone-note').textContent=state.zoneMode==='city'?'Time zone: '+state.birthZone+' · daylight-saving rules use the birth date. City-centre coordinates are editable.':'Use the UTC offset in effect on the birth date, including daylight saving.';
+    get('birth-note').hidden=!birth;
+    if(birth) get('birth-note').textContent=state.birthTime?'Birth: '+fmtDate.format(new Date(birth.utc))+' · '+fmtTime.format(new Date(birth.utc))+' UTC · approximate positions':'Birth: noon UTC estimate · Moon degree and sign may differ with birth time';
+    get('compare').disabled=!birth||!selected;
+    get('compare-control').hidden=state.tab==='birth';
+    if(!birth&&state.view==='compare')state.view='transit';
+    get('house-note').textContent=houses?'Natal houses are fixed from the birth time and place · '+(state.houseSystem==='whole-sign'?'Whole sign':'Placidus')+' · ASC '+position(houses.ascendant)+' · MC '+position(houses.midheaven):'Add a birth date, local time, time zone, and birthplace coordinates in the Birth chart tab to show natal houses.';
+    get('birth-empty').hidden=state.tab!=='birth'||!!birth;
+    get('chart-content').hidden=state.tab==='birth'&&!birth;
+    get('date').disabled=state.view==='birth';
+    get('slider').disabled=state.view==='birth';
+    get('prev-day').disabled=state.view==='birth'||state.day===0;
+    get('next-day').disabled=state.view==='birth'||state.day===729;
+    const transit=data[state.system][state.day];
+    const current=state.view==='birth'&&birth?birth[state.system]:transit;
+    const prefix=state.view==='birth'?'Birth · ': 'Transit · ';
+    get('detail').hidden=!selected;
+    get('detail').textContent=selected?prefix+details(names[state.planet],current[state.planet],state.view!=='birth'||!!state.birthTime):'';
+    if(selected&&houses)get('detail').textContent+=' · Natal house '+houseForLongitude(current[state.planet][0],houses.cusps);
+    if(selected){const placement=planetaryPlacementStyle(state.planet,current[state.planet],state.system);get('detail').setAttribute('data-tooltip',placement.relationshipText);if(placement.relation!=='unclassified')get('detail').textContent+=' · '+({friend:'Friendly sign',enemy:'Enemy sign',neutral:'Neutral sign',own:'Own sign'}[placement.relation]);}
+    else get('detail').removeAttribute('data-tooltip');
+    get('comparison').hidden=state.view!=='compare';
+    get('comparison').textContent='';
+    if(state.view==='compare')get('comparison').textContent='Birth · '+details(names[state.planet],birth[state.system][state.planet],!!state.birthTime)+(houses?' · Natal house '+houseForLongitude(birth[state.system][state.planet][0],houses.cusps):'');
+    get('current-date').textContent=fmtDate.format(new Date(startMs+state.day*dayMs));
+    if(dateTicks)dateTicks.update(state.day);
+    get('slider').setAttribute('aria-valuetext',get('current-date').textContent+', 12:00 UTC');
+    for(let i=0;i<12;i++)get('planet').options[i+1].textContent=names[i]+' · '+position(current[i][0],false)+(current[i][1]<0?' ℞':'');
+    get('legend').innerHTML='<span>'+(selected?(state.view==='birth'?'Birth positions':'Transit positions'):'Zodiac'+(houses&&state.showHouses?' and natal houses':''))+' · '+(state.system==='sidereal'?'Lahiri sidereal':'Tropical')+'</span>'+(selected?'<span><i class="pc-swatch" aria-hidden="true"></i>Direct / forward</span><span><i class="pc-swatch pc-swatch-retro" aria-hidden="true"></i>℞ Retrograde</span>':'');
+    if(selected&&state.system==='sidereal')get('legend').insertAdjacentHTML('beforeend','<span data-tooltip="Natural friendship with the ruler of the occupied sidereal sign; own signs share this color."><i class="pc-swatch pc-swatch-friend" aria-hidden="true"></i>Friendly / own sign</span><span data-tooltip="The occupied sidereal sign is ruled by a natural enemy of the planet."><i class="pc-swatch pc-swatch-enemy" aria-hidden="true"></i>Enemy sign</span>');
+    if(state.view==='compare')get('legend').insertAdjacentHTML('beforeend','<span><i class="pc-swatch pc-swatch-birth" aria-hidden="true"></i>Birth overlay</span>');
+    get('chart-date').textContent=state.view==='birth'&&birth?fmtFullDate.format(new Date(state.birthDate+'T12:00:00Z')):fmtFullDate.format(new Date(startMs+state.day*dayMs));
+    get('chart-time').textContent=state.view==='birth'&&birth?(birth.estimated?'Birth snapshot · noon UTC estimate':'Birth chart · '+state.birthTime+' local · '+utcOffset(birth.offsetHours)):'Transit snapshot · 12:00 UTC'+(houses?' · over natal houses':'');
+    get('house-focus').hidden=!houses||!state.focusHouse;
+    if(houses&&state.focusHouse)get('house-focus').textContent='Focused house '+state.focusHouse+' · '+houseNames[state.focusHouse-1];
+    if(!get('chart-content').hidden)drawWheel(current,birth,houses);
+    renderDrishti(current,houses,birth);
+    renderDashas(birth,houses);
+    renderMotion();
+    renderEvents();
+  }
+
+  function drawWheel(points,birth,houses) {
+    const host=get('wheel'), width=Math.round(host.getBoundingClientRect().width)||580;
+    const selected=hasPlanet();
+    if(houses&&state.showHouses){lastWidth=width;lastLayout.clear();drawAnnotatedHouseWheel(host,{points,names,shortNames,signs,shortSigns,signGlyphs,system:state.system,selectedPlanet:state.planet,showPlanets:selected,houses,comparePoint:selected&&state.view==='compare'?birth[state.system][state.planet]:undefined,selectedHouse:state.focusHouse||(selected?houseForLongitude(points[state.planet][0],houses.cusps):null),chartLabel:(state.view==='birth'?'Birth positions':'Transits over natal houses')+' · '+get('chart-date').textContent,onSelectPlanet:i=>{state.planet=i;state.focusHouse=null;get('planet').value=String(i);update();save();}});return;}
+    const mode=state.view+':'+width;
+    if(mode!==layoutMode){lastLayout.clear();layoutMode=mode;}
+    lastWidth=width;
+    const size=width,cx=size/2,cy=size/2,outer=size/2-4,inner=outer-(width<420?37:51),anchorR=inner-9;
+    const compact=width<440;
+    const baseFont=parseFloat(getComputedStyle(host).getPropertyValue('--font-size-base'))||14;
+    const symbolOnly=inner<200;
+    const keyHeight=symbolOnly&&selected?40+Math.ceil((points.length+(state.view==='compare'?1:0))/2)*Math.max(32,baseFont*2.3):0;
+    const height=size+keyHeight;
+    const measureContext=document.createElement('canvas').getContext('2d');
+    if(measureContext)measureContext.font=baseFont+'px '+getComputedStyle(host).fontFamily;
+    const measure=text=>measureContext?measureContext.measureText(text).width:text.length*baseFont*.55;
+    const polar=(lon,r)=>({x:cx+Math.cos((180-lon)*Math.PI/180)*r,y:cy+Math.sin((180-lon)*Math.PI/180)*r});
+    const NS='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(NS,'svg');
+    svg.setAttribute('viewBox',`0 0 ${size} ${height}`);svg.setAttribute('height',String(height));svg.setAttribute('class','pc-chart');svg.setAttribute('role','img');
+    svg.setAttribute('aria-label',(state.view==='birth'?'Birth':'Transit')+' zodiac wheel, '+(state.system==='sidereal'?'Lahiri sidereal':'tropical')+'. '+(selected?points.map((p,i)=>details(names[i],p)+'. '+planetaryPlacementStyle(i,p,state.system).relationshipText).join('; '):'No planets displayed.')+(selected&&state.view==='compare'?'. Birth '+details(names[state.planet],birth[state.system][state.planet]):''));
+    const add=(tag,attrs,parent=svg,text)=>{const el=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,String(v)));if(text!==undefined)el.textContent=text;parent.appendChild(el);return el;};
+    const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const animateNumber=(el,attribute,from,to)=>{if(!reduceMotion&&from!==undefined&&Math.abs(from-to)>.1)add('animate',{attributeName:attribute,from,to,dur:'.22s',fill:'remove'},el);};
+    const activeSign=selected?Math.floor(points[state.planet][0]/30):null;
+    for(let i=0;i<12;i++) {
+      const a=polar(i*30,outer),b=polar((i+1)*30,outer),c=polar((i+1)*30,inner),d=polar(i*30,inner);
+      add('path',{d:`M${a.x},${a.y} A${outer},${outer} 0 0 0 ${b.x},${b.y} L${c.x},${c.y} A${inner},${inner} 0 0 1 ${d.x},${d.y} Z`,class:'pc-sector'+(i===activeSign?' pc-highlight':'')});
+      add('line',{x1:a.x,y1:a.y,x2:d.x,y2:d.y,class:'pc-structure'});
+      const p=polar(i*30+15,(outer+inner)/2);
+      const label=compact?shortSigns[i]:signs[i];
+      if(compact)add('text',{x:p.x,y:p.y+4,'text-anchor':'middle',class:'text-small'},svg,label);
+      else{add('text',{x:p.x,y:p.y-4,'text-anchor':'middle'},svg,signGlyphs[i]);add('text',{x:p.x,y:p.y+13,'text-anchor':'middle',class:'text-small'},svg,label);}
+    }
+    [outer,inner].forEach(r=>add('circle',{cx,cy,r,class:'pc-structure'}));
+    add('text',{x:cx,y:cy-3,'text-anchor':'middle',class:'text-small'},svg,'Earth');
+    add('text',{x:cx,y:cy+14,'text-anchor':'middle',class:'text-small'},svg,state.system==='sidereal'?'Lahiri':'Tropical');
+    const occupied=[{x:cx-31,y:cy-19,w:62,h:40}];
+    const labels=[];
+    const items=selected?points.map((p,i)=>({i,lon:p[0],speed:p[1],birth:false})):[];
+    if(selected&&state.view==='compare')items.unshift({i:state.planet,lon:birth[state.system][state.planet][0],speed:birth[state.system][state.planet][1],birth:true});
+    if(keyHeight)drawPlanetIdentityKey(add,[...items].sort((a,b)=>Number(a.birth)-Number(b.birth)||a.i-b.i),names,width,size,baseFont,item=>(item.birth?'Birth · ':'')+details(names[item.i],[item.lon,item.speed]),i=>{state.planet=i;state.focusHouse=null;get('planet').value=String(i);update();save();});
+    items.sort((a,b)=>(b.i===state.planet?1:0)-(a.i===state.planet?1:0)||a.lon-b.lon);
+    const overlap=(a,b)=>a.x<b.x+b.w+4&&a.x+a.w+4>b.x&&a.y<b.y+b.h+4&&a.y+a.h+4>b.y;
+    for(const item of items) {
+      const selected=item.i===state.planet;
+      const placement=planetaryPlacementStyle(item.i,[item.lon,item.speed],state.system);
+      const badge=planetBadgeMetrics(item,names,shortNames,compact,baseFont,measure,symbolOnly);
+      const {w,h}=badge;
+      let best=null;
+      for(let lane=0;lane<10;lane++)for(let d=0;d<=180;d+=4)for(const sign of(d===0?[1]:[1,-1])){
+        const r=(symbolOnly?inner-Math.hypot(w/2,h/2)-3:anchorR-h/2-6)-lane*(h+5)/2;if(r<24)continue;
+        const p=polar(item.lon+d*sign,r),rect={x:p.x-w/2,y:p.y-h/2,w,h};
+        const hits=occupied.filter(o=>overlap(rect,o)).length;
+        const outside=Math.hypot(Math.abs(p.x-cx)+w/2,Math.abs(p.y-cy)+h/2)>inner-2;
+        const score=hits*10000+(outside?20000:0)+d*1.1+lane*9;
+        if(!best||score<best.score)best={p,rect,score};
+      }
+      if(best?.score>=10000)best=findFreePlanetBadge(w,h,occupied,cx,cy,inner,polar(item.lon,anchorR))||best;
+      if(!best)continue;
+      occupied.push(best.rect);
+      labels.push({...item,selected,placement,...best,...badge,key:(item.birth?'birth-':'main-')+item.i,anchor:polar(item.lon,item.birth?anchorR-9:anchorR)});
+    }
+    for(const l of labels) {
+      const prev=lastLayout.get((l.birth?'birth':'main')+l.i);
+      const line=add('line',{x1:l.anchor.x,y1:l.anchor.y,x2:l.p.x,y2:l.p.y,class:'pc-leader'+(l.selected?' pc-selected-line':'')});
+      if(prev){animateNumber(line,'x1',prev.anchor.x,l.anchor.x);animateNumber(line,'y1',prev.anchor.y,l.anchor.y);animateNumber(line,'x2',prev.p.x,l.p.x);animateNumber(line,'y2',prev.p.y,l.p.y);}
+      if(l.birth){const r=7;add('polygon',{points:`${l.anchor.x},${l.anchor.y-r} ${l.anchor.x+r},${l.anchor.y} ${l.anchor.x},${l.anchor.y+r} ${l.anchor.x-r},${l.anchor.y}`,class:'pc-birth','data-birth-marker':'true','data-motion':l.placement.motion,'data-relation':l.placement.relation});}
+      else{const point=add('circle',{cx:l.anchor.x,cy:l.anchor.y,r:l.selected?6.5:5.5,class:'pc-point'+(l.selected?' pc-selected':''),'data-motion':l.placement.motion,'data-relation':l.placement.relation});if(prev){animateNumber(point,'cx',prev.anchor.x,l.anchor.x);animateNumber(point,'cy',prev.anchor.y,l.anchor.y);}}
+    }
+    for(const l of labels) {
+      const tip=(l.birth?'Birth · ':'')+details(names[l.i],[l.lon,l.speed])+' · '+l.placement.relationshipText;
+      const g=drawPlanetBadge(add,l,baseFont,tip,i=>{state.planet=i;state.focusHouse=null;get('planet').value=String(i);update();save();});
+      const prev=lastLayout.get((l.birth?'birth':'main')+l.i);
+      if(prev&&!reduceMotion)add('animateTransform',{attributeName:'transform',type:'translate',from:`${prev.p.x-l.p.x} ${prev.p.y-l.p.y}`,to:'0 0',dur:'.22s',fill:'remove'},g);
+    }
+    host.replaceChildren(svg);
+    lastLayout=new Map(labels.map(l=>[(l.birth?'birth':'main')+l.i,{p:l.p,anchor:l.anchor}]));
+  }
+
+  function renderEvents() {
+    get('next').hidden=state.view==='birth'||!hasPlanet();
+    get('next-title').textContent=hasPlanet()?'Next changes · '+names[state.planet]:'Next changes';
+    const container=get('events');container.replaceChildren();
+    if(!hasPlanet())return;
+    const from=startMs+state.day*dayMs;
+    const events=data.events[state.system].filter(e=>e[1]===state.planet&&Date.parse(e[0])>from).slice(0,3);
+    if(!events.length){const p=document.createElement('span');p.className='text-small text-muted';p.textContent='No further changes in this view before 31 Dec 2027.';container.appendChild(p);return;}
+    for(const e of events){
+      const date=new Date(e[0]),row=document.createElement('div'),text=document.createElement('div'),time=document.createElement('span'),label=document.createElement('span'),button=document.createElement('button');
+      row.className='pc-event';text.className='pc-event-text';time.className='text-small text-muted tabular-nums';
+      time.textContent=fmtDate.format(date)+' · '+fmtTime.format(date)+' UTC';
+      label.textContent=e[2]==='ingress'?signs[e[3]]+' → '+signs[e[4]]:(e[2]==='retrograde'?'Turns retrograde in ':'Turns direct in ')+signs[e[3]];
+      const jump=Math.max(0,Math.ceil((date.getTime()-startMs)/dayMs));
+      button.type='button';button.className='btn btn-ghost';button.textContent='View after';button.disabled=jump>=730;
+      button.setAttribute('aria-label','View first daily snapshot after '+names[e[1]]+' '+label.textContent+' on '+fmtDate.format(date));
+      button.addEventListener('click',()=>{state.day=Math.min(729,jump);syncControls();update();save();});
+      text.append(time,label);row.append(text,button);container.appendChild(row);
+    }
+  }
+
+  function renderDrishti(points,houses,birth) {
+    const target=get('drishti-table');
+    get('use-vedic').hidden=state.system==='sidereal'&&state.houseSystem==='whole-sign';
+    if(state.system!=='sidereal'||state.houseSystem!=='whole-sign'){
+      target.replaceChildren();
+      get('drishti-note').textContent='This Parashari drishti table uses the sidereal zodiac and whole-sign natal houses, so the table and wheel refer to the same houses.';return;
+    }
+    if(!houses){target.replaceChildren();get('drishti-note').textContent='Enter the birth time and birthplace in the Birth chart tab to calculate which natal houses receive drishti.';return;}
+    get('drishti-note').textContent=(state.view==='birth'?'Natal planets':'Transiting planets')+' · click a house to highlight it. Full Parashari aspects; Rahu/Ketu drishti is omitted because schools differ.';
+    const rows=calculateGrahaDrishti({siderealLongitudes:points,ascendant:houses.ascendant});
+    renderHouseOverview(target,{positions:points,names,houses,system:state.system,view:state.view,aspects:rows,selectedHouse:state.focusHouse,onSelectHouse:house=>{
+      state.focusHouse=house;
+      get('house-focus').hidden=false;get('house-focus').textContent='Focused house '+house+' · '+houseNames[house-1];
+      if(state.showHouses)drawWheel(points,birth,houses);
+      save();
+    }});
+  }
+
+  function renderDashas(birth,houses) {
+    const note=get('dasha-note'),calc=get('dasha-calculation'),periods=get('dasha-periods');
+    if(state.system!=='sidereal'||!birth||birth.estimated){
+      dashaDisplayKey='';calc.replaceChildren();periods.replaceChildren();
+      note.textContent=state.system!=='sidereal'?'Vimshottari uses the sidereal Moon. Select Vedic / sidereal to show dashas.':'Enter a birth date, exact local birth time, and time zone to calculate dasha periods.';return;
+    }
+    if(!dashaCache||dashaCache.key!==birth.utc)dashaCache={key:birth.utc,schedule:calculateVimshottari({birthUtcMs:birth.utc,moonLongitude:birth.sidereal[1][0],yearsToShow:120})};
+    const schedule=dashaCache.schedule,at=startMs+state.day*dayMs,active=findVimshottariPeriod(schedule,at),nk=schedule.nakshatra;
+    const displayKey=[birth.utc,houses?.ascendant,state.houseSystem,state.system,state.day].join('|');
+    if(dashaDisplayKey===displayKey)return;dashaDisplayKey=displayKey;
+    note.textContent='Timing comes from the Moon’s birth nakshatra, not drishti. Dates use a 365.25-day year and are approximate. Traditional themes below are not guaranteed outcomes.';
+    calc.replaceChildren();periods.replaceChildren();
+    const line=document.createElement('span');line.textContent='Birth Moon: '+position(birth.sidereal[1][0])+' · '+nk.name+' · pada '+nk.pada;calc.appendChild(line);
+    const balance=document.createElement('span');balance.className='text-small';balance.textContent='Nakshatra lord: '+nk.lord+' · '+(100*(1-nk.fractionElapsed)).toFixed(2)+'% remaining · '+nk.balanceYears.toFixed(3)+' years of '+nk.lord+' dasha remaining at birth';calc.appendChild(balance);
+    const now=document.createElement('span');now.textContent='At '+fmtFullDate.format(new Date(at))+': '+(active?active.major.lord+' mahadasha / '+active.subPeriod?.lord+' antardasha':'outside the birth-to-age-120 display range');calc.appendChild(now);
+    const method=document.createElement('details'),summary=document.createElement('summary');summary.className='cursor-interaction';summary.textContent='How the dates and themes are calculated';method.appendChild(summary);
+    const methodText=document.createElement('div');methodText.className='pc-detail text-small';
+    for(const text of ['Each nakshatra spans 13°20′. The unused fraction at birth sets the balance of its lord’s mahadasha.','Dasha order: Ketu 7, Venus 20, Sun 6, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17 years.','An antardasha lasts mahadasha years × sub-lord years ÷ 120. Sub-periods are calculated from the full mahadasha start, including time before birth.','Interpretation combines conventional themes of the two period lords with their natal positions and, where whole-sign houses are available, natal house placements and drishti. It is a learning aid, not a predictive scoring model.']){const span=document.createElement('span');span.textContent=text;methodText.appendChild(span);}
+    const source=document.createElement('a');source.href='https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf';source.target='_blank';source.rel='noopener';source.textContent='Reference: Vedic Astrology textbook · graha drishti and Vimshottari';methodText.appendChild(source);method.appendChild(methodText);calc.appendChild(method);
+    const natalAspects=houses&&state.houseSystem==='whole-sign'?calculateGrahaDrishti({siderealLongitudes:birth.sidereal,ascendant:houses.ascendant}):[];
+    const placement=i=>{
+      let result='Natal '+names[i]+' in '+position(birth.sidereal[i][0]);
+      if(houses){const h=houseForLongitude(birth.sidereal[i][0],houses.cusps);result+=' · house '+h+' ('+houseNames[h-1]+')';}
+      const drishti=natalAspects.find(r=>r.bodyIndex===i);if(drishti)result+=' · drishti to '+drishti.targetHouses.map(h=>'H'+h).join(', ');
+      return result;
+    };
+    for(const major of schedule.majorPeriods){
+      const detail=document.createElement('details'),head=document.createElement('summary');head.className='cursor-interaction';
+      detail.open=active?.major.id===major.id;
+      head.textContent=major.lord+' mahadasha · '+fmtDate.format(new Date(major.visibleStartMs))+' – '+fmtDate.format(new Date(major.visibleEndMs))+(major.startMs<birth.utc?' · balance at birth':'')+(active?.major.id===major.id?' · ACTIVE':'');
+      detail.appendChild(head);
+      const body=document.createElement('div');body.className='pc-dasha-period';
+      const theme=document.createElement('span');theme.textContent='Traditional focus: '+VEDIC_PLANET_THEMES[major.bodyIndex]+'.';body.appendChild(theme);
+      const context=document.createElement('span');context.className='text-small text-muted';context.textContent=placement(major.bodyIndex);body.appendChild(context);
+      for(const sub of major.subPeriods){
+        const row=document.createElement('div');row.className='pc-subperiod';
+        const title=document.createElement('span');title.textContent=major.lord+' / '+sub.lord+' · '+fmtDate.format(new Date(sub.visibleStartMs))+' – '+fmtDate.format(new Date(sub.visibleEndMs))+(active?.subPeriod?.id===sub.id?' · ACTIVE':'');
+        const impact=document.createElement('span');impact.className='text-small';impact.textContent='Themes: '+(major.bodyIndex===sub.bodyIndex?VEDIC_PLANET_THEMES[sub.bodyIndex]:VEDIC_PLANET_THEMES[major.bodyIndex]+' with '+VEDIC_PLANET_THEMES[sub.bodyIndex])+'.';
+        const subContext=document.createElement('span');subContext.className='text-small text-muted';subContext.textContent=placement(sub.bodyIndex);
+        row.append(title,impact,subContext);body.appendChild(row);
+      }
+      detail.appendChild(body);periods.appendChild(detail);
+    }
+  }
+
+  function nextStation(kind) {
+    if(!hasPlanet())return undefined;
+    const from=startMs+state.day*dayMs;
+    return data.events[state.system].find(e=>e[1]===state.planet&&e[2]===kind&&Date.parse(e[0])>from);
+  }
+  function jumpStation(kind) {
+    const e=nextStation(kind);if(!e)return;
+    state.day=Math.min(729,Math.ceil((Date.parse(e[0])-startMs)/dayMs));
+    syncControls();update();save();
+  }
+  function renderMotion() {
+    const section=get('motion');section.hidden=false;
+    const selected=hasPlanet();
+    get('motion-key').hidden=!selected;
+    const retro=nextStation('retrograde'),direct=nextStation('direct');
+    get('next-retro').disabled=!retro||Math.ceil((Date.parse(retro[0])-startMs)/dayMs)>729;
+    get('next-direct').disabled=!direct||Math.ceil((Date.parse(direct[0])-startMs)/dayMs)>729;
+    get('next-retro').hidden=!selected||state.planet<2||state.planet>9;
+    get('next-direct').hidden=!selected||state.planet<2||state.planet>9;
+    get('station-note').hidden=!selected;
+    const format=e=>fmtDate.format(new Date(e[0]))+' '+fmtTime.format(new Date(e[0]))+' UTC';
+    if(!selected)get('station-note').textContent='';
+    else if(state.planet<2)get('station-note').textContent=names[state.planet]+' stays direct in this geocentric view.';
+    else if(state.planet>9)get('station-note').textContent='Mean '+names[state.planet]+' stays retrograde; no station in this model.';
+    else {
+      const from=startMs+state.day*dayMs;
+      const previous=[...data.events[state.system]].reverse().find(e=>e[1]===state.planet&&e[2]!=='ingress'&&Date.parse(e[0])<=from);
+      const isRetro=data[state.system][state.day][state.planet][1]<0;
+      get('station-note').textContent=isRetro?
+        ((previous?.[2]==='retrograde'?'Retrograde began '+format(previous):'Retrograde at the start of this range')+' · '+(direct?'Direct resumes '+format(direct):'No direct station before Jan 2028')):
+        (retro?'Next retrograde begins '+format(retro):'No further retrograde start before Jan 2028');
+    }
+    const config=planetaryMotionConfig(data,state.system,state.day,state.planet);
+    get('motion-config').textContent=JSON.stringify(config);
+    root.dispatchEvent(new CustomEvent('pc-motion-update'));
+  }
+
+  listen(get('night-reading'),'change',e=>{state.nightReading=e.target.checked;update();save();});
+  listen(readingPreference,'change',()=>{if(state.nightReading===null)applyReadingTheme();});
+  listen(get('system'),'change',e=>{state.system=e.target.value;update();save();});
+  listen(get('planet'),'change',e=>{state.planet=e.target.value==='none'?null:Number(e.target.value);state.focusHouse=null;update();save();});
+  listen(get('tab-transit'),'click',()=>selectTab('transit'));
+  listen(get('tab-birth'),'click',()=>selectTab('birth'));
+  listen(get('edit-birth'),'click',()=>{selectTab('birth');get('birth-editor').open=true;});
+  listen(get('birth-done'),'click',()=>{get('birth-editor').open=false;});
+  listen(get('save-profile'),'click',saveBirthProfile);
+  listen(get('remove-profile'),'click',removeBirthProfile);
+  listen(get('profile'),'change',e=>{
+    const profile=state.profiles.find(p=>p.id===e.target.value);if(!profile)return;
+    for(const field of profileFields)state[field]=profile[field];
+    state.focusHouse=null;birthCache=houseCache=birthTimeCache=dashaCache=null;dashaDisplayKey='';
+    syncControls();update();save();profileMessage('Loaded · '+profileLabel(profile));
+  });
+  listen(get('compare'),'change',e=>{state.compare=e.target.checked;update();save();});
+  listen(get('house-system'),'change',e=>{state.houseSystem=e.target.value;update();save();});
+  listen(get('show-houses'),'change',e=>{state.showHouses=e.target.checked;update();save();});
+  listen(get('use-vedic'),'click',()=>{state.system='sidereal';state.houseSystem='whole-sign';syncControls();update();save();});
+  listen(get('slider'),'input',e=>{state.day=Number(e.target.value);get('date').value=dateString(state.day);if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{update();save();});});
+  listen(get('date'),'change',e=>{
+    const day=(Date.parse(e.target.value+'T12:00:00Z')-startMs)/dayMs;
+    if(!Number.isInteger(day)||day<0||day>=730){e.target.value=dateString(state.day);get('error').textContent='Choose a transit date between 1 Jan 2026 and 31 Dec 2027. The last valid date is restored.';get('error').hidden=false;return;}
+    state.day=day;get('slider').value=String(day);update();save();
+  });
+  listen(get('birth-date'),'change',e=>{state.birthDate=e.target.value;update();save();});
+  listen(get('birth-time'),'change',e=>{state.birthTime=e.target.value;update();save();});
+  listen(get('offset'),'change',e=>{state.offset=e.target.value;update();save();});
+  listen(get('zone-mode'),'change',e=>{if(e.target.value==='manual'&&birthTimeCache)state.offset=String(birthTimeCache.offsetHours);state.zoneMode=e.target.value;syncControls();update();save();});
+  for(const field of ['latitude','longitude'])listen(get(field),'change',e=>{state[field]=e.target.value;update();save();});
+  listen(get('place'),'input',e=>{
+    const query=e.target.value.trim().toLowerCase(),list=get('place-options');list.replaceChildren();
+    if(query.length<2)return;
+    for(const place of places.filter(p=>p[0].toLowerCase().includes(query)).slice(0,16)){const option=document.createElement('option');option.value=place[0];list.appendChild(option);}
+  });
+  listen(get('place'),'change',e=>{
+    state.place=e.target.value;const place=places.find(p=>p[0].toLowerCase()===state.place.trim().toLowerCase());
+    if(place){state.place=place[0];state.latitude=String(place[1]);state.longitude=String(place[2]);state.birthZone=place[3];state.zoneMode='city';}
+    else if(state.birthZone){state.birthZone='';state.zoneMode='manual';state.latitude='';state.longitude='';}
+    syncControls();update();save();
+  });
+  listen(get('prev-day'),'click',()=>{state.day=Math.max(0,state.day-1);syncControls();update();save();});
+  listen(get('next-day'),'click',()=>{state.day=Math.min(729,state.day+1);syncControls();update();save();});
+  listen(get('next-retro'),'click',()=>jumpStation('retrograde'));
+  listen(get('next-direct'),'click',()=>jumpStation('direct'));
+  listen(window,'openai:set_globals',e=>{const saved=e.detail?.globals?.widgetState;if(saved&&!localOrigins.has(saved.privateContent?.origin)){readState(saved);syncControls();update();}});
+  root.__pcCleanup=()=>{lifecycle.abort();clearTimeout(savedTimer);if(frame)cancelAnimationFrame(frame);tabObserver?.disconnect();wheelObserver?.disconnect();dateTicks?.destroy();chart?.remove();};
+  window[runtimeKey]={state,readerBaseTheme,readerBaseScheme,destroy:root.__pcCleanup};
+  if(!previousState)readState(window.openai?.widgetState);
+  get('birth-editor').open=!state.birthDate;
+  dateTicks=mountPlanetaryDateTicks(get('date-ticks'),{startMs,count:data.count,selectedDay:state.day,onSelectDay:day=>{state.day=day;syncControls();update();save();}});
+  syncControls();update();
+  tabObserver=new MutationObserver(()=>{const selected=get('tab-birth').getAttribute('aria-selected')==='true'?'birth':'transit';if(selected!==state.tab)selectTab(selected);});
+  tabObserver.observe(root.querySelector('[role="tablist"]'),{subtree:true,attributes:true,attributeFilter:['aria-selected']});
+  wheelObserver=new ResizeObserver(entries=>{const w=Math.round(entries[0].contentRect.width);if(w!==lastWidth)update();});wheelObserver.observe(get('wheel'));
+  const section=get('motion');
+  const loading=get('motion-loading');
+  import('https://persistent.oaistatic.com/plugins/visualize/charts/1.6.5/element.js').then(({mountChart})=>{
+    if(lifecycle.signal.aborted)return;
+    const apply=()=>{
+      const config=JSON.parse(section.querySelector('[data-viz-chart]').textContent);
+      if(chart)chart.config=config;
+      else chart=mountChart(section.querySelector('[data-viz-container]'),config);
+      loading.hidden=true;
+    };
+    listen(root,'pc-motion-update',apply);
+    apply();
+  }).catch(()=>{if(!lifecycle.signal.aborted)loading.textContent='Connect to the internet to load the motion plot. Dates, stepping, and the zodiac wheel remain available.';});
+})();
+</script>

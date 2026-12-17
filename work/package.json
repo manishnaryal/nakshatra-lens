@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "astronomy-engine": "^2.1.19",
+    "playwright": "^1.56.1"
+  }
+}
