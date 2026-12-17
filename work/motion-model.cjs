@@ -11,12 +11,13 @@ function planetaryMotionConfig(data, system, day, planet) {
     spec:{type:'line',x:'Days from selected date',y:'Change in longitude',xLabel:'Days from transit date',yLabel:'Change in longitude (°)',startAtZero:false,showLegend:false,valueFormat:{style:'decimal',maximumFractionDigits:3}}
   };
   if(!selected)return base;
-  const first=Math.max(0,day-30),last=Math.min(data.count-1,day+30);
+  const first=Math.max(data.minDay??0,day-30),last=Math.min(data.maxDay??(data.count-1),day+30);
+  const lon=i=>(data.point?data.point(system,i,planet):data[system][i][planet])[0];
   const wrap=n=>((n%360)+360)%360;
   let cumulative=0;
   const values=[];
   for(let i=first;i<=last;i++){
-    if(i>first)cumulative+=wrap(data[system][i][planet][0]-data[system][i-1][planet][0]+180)-180;
+    if(i>first)cumulative+=wrap(lon(i)-lon(i-1)+180)-180;
     values.push(cumulative);
   }
   const zero=values[day-first];

@@ -23,14 +23,16 @@ function renderHouseOverview(container, config) {
   for(const row of rows){
     row.incoming.sort((a,b)=>a-b);
     row.analysis=interpretHouseInfluences({house:row.house,occupants:row.occupants,incoming:row.incoming,positions,system:config.system||'sidereal',view:config.view||'transit'});
-    row.impact=row.analysis.dailyLife;
+
     row.remedies=getTraditionalPractices([...row.occupants,...row.incoming]);
+    if(config.insights)enrichHouse(row,config.insights);
+    row.impact=row.analysis.dailyLife;
   }
   const create=(tag,className,text)=>{const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;};
   const previousOpen=new Map([...container.querySelectorAll('details[data-house-section]')].map(node=>[node.dataset.houseSection,node.open]));
   const wrapper=create('div','table-responsive'),table=create('table','table table-sm pc-house-table');
   table.setAttribute('aria-label','House occupants, incoming drishti, individual planetary effects, combined daily-life interpretations, and optional traditional remedies');
-  const note=create('div','text-small text-muted','Traditional themes, not predictions or guaranteed remedies. Readings are an authored synthesis; they do not weigh dashas, house lordship, yogas, or full planetary strength. Outer planets are listed, but interpretations use the nine grahas.');
+  const note=create('div','text-small text-muted','Traditional themes, not predictions or guaranteed remedies. Readings use interpretive rules. Strength measures capacity, not the likelihood of an event. Outer planets are listed, but interpretations use the nine grahas.');
   note.dataset.houseOverviewNote='';
   const columns=create('colgroup');
   for(const name of ['house','occupants','incoming','effects','interpretation','remedies'])columns.appendChild(create('col','pc-column-'+name));
@@ -128,6 +130,9 @@ function renderHouseOverview(container, config) {
       }
       mainRemedies.appendChild(citations.details);
     }else mainRemedies.appendChild(create('div','text-muted','No planet-specific practice selected.'));
+    for(const rule of row.lal||[]){
+      mainRemedies.append(section('Lal Kitab · natal '+names[rule.i],rule.text),sourceLink('House rule · p. '+rule.page,rule.url));
+    }
     const additional=create('div','pc-practical-response',row.analysis.practice);additional.dataset.responseKind='practical';additional.setAttribute('aria-label','Additional practical response');
     remedyCell.append(mainRemedies,create('hr'),additional);
     tr.append(houseCell,occupiedCell,incomingCell,effectsCell,interpretationCell,remedyCell);tbody.appendChild(tr);elements.push(tr);buttons.push(button);
@@ -139,7 +144,7 @@ function renderHouseOverview(container, config) {
   toolbar.appendChild(tones);
   for(const details of readingDetails)details.addEventListener('toggle',()=>{expand.textContent=readingDetails.every(d=>d.open)?'Collapse all interpretations':'Expand all interpretations';});
   const sources=create('details','pc-reading-details text-small'),sourceBody=create('div','pc-reading-content');sources.append(create('summary','cursor-interaction','Reading method and remedy sources'),sourceBody);
-  sourceBody.append(create('div','','Daily-life examples and practical responses are this app’s interpretation of traditional house and planet themes, not verbatim textual predictions.'),create('div','','The remedies are optional devotional or charitable practices associated with the planets shown, not a diagnosis that a remedy is needed.'),sourceLink('House significations · Rao §7.2','https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=79'),sourceLink('Planet significations · Rao, Table 16','https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=94'),sourceLink('Optional practices · Rao §34.3, printed p. 453','https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=465'),sourceLink('Stotra discussion · Rao §34.4, printed p. 454','https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=466'),sourceLink('Navagraha Stotra · verses 1–9','https://sanskritdocuments.org/doc_z_misc_navagraha/navanew.html'),create('div','','The practice list is from a modern Jyotish textbook; the linked hymn is a traditional devotional text. Lal Kitab prescriptions are not calculated in this version.'),sourceLink('Lal Kitab · edition and interpretive-method description','https://www.overdrive.com/media/9532912/lal-kitab'));
+  sourceBody.append(create('div','','Daily-life examples and practical responses are this app’s interpretation of traditional house and planet themes, not verbatim textual predictions.'),create('div','','The remedies are optional devotional or charitable practices associated with the planets shown, not a diagnosis that a remedy is needed.'),sourceLink('House significations · Rao §7.2','https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=79'),sourceLink('Planet significations · Rao, Table 16','https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=94'),sourceLink('Optional practices · Rao §34.3, printed p. 453','https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=465'),sourceLink('Stotra discussion · Rao §34.4, printed p. 454','https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=466'),sourceLink('Navagraha Stotra · verses 1–9','https://sanskritdocuments.org/doc_z_misc_navagraha/navanew.html'),create('div','','The practice list is from a modern Jyotish textbook; the linked hymn is a traditional devotional text. Selected Lal Kitab practices follow natal house placements only.'),sourceLink('Lal Kitab · edition and interpretive-method description','https://www.overdrive.com/media/9532912/lal-kitab'));
   table.appendChild(tbody);wrapper.appendChild(table);container.replaceChildren(toolbar,wrapper,note,sources);
   return {table,rows,selectHouse,get selectedHouse(){return selected;}};
 }

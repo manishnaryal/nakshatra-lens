@@ -2,6 +2,12 @@
 
 Open `outputs/planetary-positions.html` in a browser to use the planetary chart, house influences, saved birth profiles, and Night reading switch.
 
+## Vedic readings
+
+Choose Vedic / sidereal and Whole sign, then load a profile or enter a birth date, time, time zone and location in Birth chart. Expand the sections above the house table for calculation details. Transits adds active Vimshottari periods from birth to age 120. The calendar covers 1900–2100 and accepts birth dates through today.
+
+The natal Shadbala breakdown is an estimate. The app lists its conventions and exclusions. Ashtakavarga shows raw bindus before reductions. D9 and D10 use the exact entered birth time. Yoga and dosha checks cover selected placements without cancellation rules. Lal Kitab covers 27 optional placements, separate from the app's ranking of Vedic practices. Interpretations and ranking are editorial choices.
+
 ## Project files
 
 - `outputs/planetary-positions.html`: ready-to-open browser application.
@@ -9,6 +15,7 @@ Open `outputs/planetary-positions.html` in a browser to use the planetary chart,
 - `work/planetary-positions.inline.html`: generated inline version.
 - `work/*.js` and `work/*.cjs`: calculations and chart rendering.
 - `work/ephemeris.json` and supporting data: transit data and offline birth-place lookup.
+- `work/extended-transits.json` contains Swiss Ephemeris (Moshier, Lahiri and tropical) event times and additional monthly offsets. Events encode minutes from 1900-01-01 UTC and a sign plus event type. Lunar crossings use Astronomy Engine. Daily positions outside 2026–27 use Astronomy Engine with interpolated offsets, so small discrepancies can occur near stations and sign boundaries.
 
 ## Rebuild
 

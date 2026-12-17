@@ -58,7 +58,18 @@
     #planetary-compass .pc-dasha-list { display: grid; gap: calc(var(--font-size-base) * .75); }
     #planetary-compass .pc-subperiod { display: grid; gap: calc(var(--font-size-base) * .25); padding-block: calc(var(--font-size-base) * .5); border-bottom: 1px solid var(--border); }
     @media(max-width: 1100px) { #planetary-compass .pc-chart-row, #planetary-compass .pc-secondary { grid-template-columns: minmax(0,1fr); } }
-    @media(max-width: 1864px) { #planetary-compass .pc-chart-row { grid-template-columns: minmax(0,1fr); } }
+    #pc-insights { min-width:0; }
+    #pc-insights .pc-reading-content { grid-template-columns:minmax(0,1fr); }
+    #pc-insights details { padding-block: .24em; border-bottom: 1px solid var(--border); }
+    #pc-insights summary { font-weight:500; }
+    #pc-insights .table { width:100%; }
+    #pc-insights .table-responsive { overflow-x:auto; }
+    #pc-insights th, #pc-insights td { vertical-align:top; }
+    @media(min-width: 1500px) and (max-width: 1864px) {
+      #planetary-compass .pc-chart-row { grid-template-columns: minmax(0, 36fr) minmax(0,64fr); }
+      #planetary-compass .pc-house-table { min-width:0; overflow-wrap:anywhere; }
+    }
+    @media(max-width: 1499px) { #planetary-compass .pc-chart-row { grid-template-columns: minmax(0,1fr); } }
     @media(max-width: 700px) { #planetary-compass .pc-birth-fields { grid-template-columns: repeat(2,minmax(0,1fr)); } #planetary-compass .pc-field { flex: 1 1 220px; } }
     @media(max-width: 420px) { #planetary-compass .pc-birth-fields { grid-template-columns: minmax(0,1fr); } #planetary-compass .pc-birth-place { grid-column: auto; } }
     #planetary-compass .pc-heading { display: grid; gap: calc(var(--font-size-base) * .25); }
@@ -103,7 +114,7 @@
   <header class="pc-header">
   <div class="pc-heading">
     <h2>Planetary positions</h2>
-    <span class="text-small text-muted">Geocentric zodiac · 2026–2027 transits</span>
+    <span class="text-small text-muted">Geocentric zodiac · 1900–2100 transits</span>
   </div>
   <div class="pc-header-actions">
   <label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" id="pc-night-reading"><span class="form-check-label">Night reading</span></label>
@@ -138,7 +149,7 @@
     </div>
     <div id="pc-transit-controls" class="pc-field pc-field-date">
     <label class="form-label">Transit date
-      <input class="form-control" id="pc-date" type="date" min="2026-01-01" max="2027-12-31" value="2026-11-16">
+      <input class="form-control" id="pc-date" type="date" min="1900-01-01" max="2100-12-31">
     </label>
   </div>
   <div class="pc-field pc-field-profile">
@@ -158,7 +169,7 @@
     <div class="pc-section pc-disclosure-body">
     <div class="pc-birth-fields">
     <label class="form-label">Date of birth
-      <input class="form-control" id="pc-birth-date" type="date" min="1900-01-01" max="2026-11-16" aria-describedby="pc-birth-note">
+      <input class="form-control" id="pc-birth-date" type="date" min="1900-01-01" aria-describedby="pc-birth-note">
     </label>
     <label class="form-label">Local birth time
       <input class="form-control" id="pc-birth-time" type="time">
@@ -206,6 +217,7 @@
         <input class="form-range" id="pc-slider" type="range" min="0" max="729" step="1" value="319" aria-label="Transit date, one day per step">
         <div id="pc-date-ticks"></div>
         <div class="viz-row">
+          <label class="form-label">Year <select class="form-select" id="pc-year"></select></label><button type="button" class="btn" id="pc-today">Today</button>
           <button type="button" class="btn" id="pc-prev-day">Previous day</button>
           <button type="button" class="btn" id="pc-next-day">Next day</button>
         </div>
@@ -216,6 +228,7 @@
       <h3 id="pc-drishti-title">House influences</h3>
       <span id="pc-drishti-note" class="text-small text-muted"></span>
       <button type="button" class="btn" id="pc-use-vedic" hidden>Use Vedic + whole-sign houses</button>
+      <div id="pc-insights" hidden></div>
       <div id="pc-drishti-table"></div>
     </aside>
   </div>
@@ -252,7 +265,7 @@
   <details>
   <summary class="cursor-interaction text-small">Calculation notes and sources</summary>
   <div class="pc-section pc-disclosure-body">
-  <div class="text-small text-muted">℞ Retrograde · Rahu / Ketu = mean lunar nodes · House meanings and dasha themes are traditional interpretations, not guaranteed outcomes.</div>
+  <div class="text-small text-muted">Daily positions at noon UTC use Swiss Ephemeris for 2026–27 and Astronomy Engine with interpolated Lahiri offsets elsewhere. Station and sign changes use Swiss Ephemeris except lunar ingresses, solved with Astronomy Engine. Small discrepancies are possible near boundaries. ℞ Retrograde · Rahu / Ketu = mean lunar nodes · House meanings and dasha themes are traditional interpretations, not guaranteed outcomes.</div>
   <div class="text-small text-muted">Label colors use the planet's natural relationship to the ruler of its occupied sidereal sign: yellow = enemy; lavender = friendly or own sign. Neutral signs are unshaded. This is separate from house number, exaltation, debilitation, and temporary friendship. Rahu, Ketu, and outer planets are unclassified. <a href="https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=49" target="_blank" rel="noopener">Natural friendship reference · Table 7</a>.</div>
   <div class="text-small text-muted">Place coordinates and time zones: <a href="https://www.geonames.org/about.html" target="_blank" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</div>
   </div>
@@ -300,14 +313,15 @@
   const houseNames = ['Self','Resources','Communication','Home','Creativity','Daily life','Partnerships','Shared resources','Exploration','Career','Community','Inner life'];
   const dayMs = 86400000;
   const startMs = Date.parse(data.start);
-  const today = '2026-11-16';
+  /*__CALENDAR__*/
+/*__JYOTISH__*/
   const mod = n => ((n % 360) + 360) % 360;
   const delta = (a,b) => mod(b-a+180)-180;
   const fmtDate = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   const fmtFullDate = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
   const fmtTime = new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'UTC'});
   const previousState=previousRuntime?.state||root.__pcState;
-  const state = {system:'sidereal',day:319,planet:2,view:'transit',tab:'transit',compare:false,birthDate:'',birthTime:'',offset:'0',place:'',latitude:'',longitude:'',birthZone:'',zoneMode:'manual',houseSystem:'whole-sign',showHouses:true,focusHouse:null,profiles:[],nightReading:null,...previousState};
+  const state = {system:'sidereal',day:todayDay,planet:2,view:'transit',tab:'transit',compare:false,birthDate:'',birthTime:'',offset:'0',place:'',latitude:'',longitude:'',birthZone:'',zoneMode:'manual',houseSystem:'whole-sign',showHouses:true,focusHouse:null,profiles:[],nightReading:null,...previousState};
   const readerBaseTheme=previousRuntime&&Object.hasOwn(previousRuntime,'readerBaseTheme')?previousRuntime.readerBaseTheme:document.documentElement.getAttribute('data-theme');
   const readerBaseScheme=previousRuntime?.readerBaseScheme??document.documentElement.style.colorScheme;
   const readingPreference=window.matchMedia('(prefers-color-scheme: dark)');
@@ -400,10 +414,10 @@
     const flat=saved&&typeof saved==='object'&&!Object.hasOwn(saved,'modelContent')&&!Object.hasOwn(saved,'privateContent')?saved:{};
     const m=saved?.modelContent || flat, p=saved?.privateContent || flat;
     if(['sidereal','tropical'].includes(m.system)) state.system=m.system;
-    if(Number.isInteger(p.day) && p.day>=0 && p.day<730) state.day=p.day;
+    if(Number.isInteger(p.day) && p.day>=minDay && p.day<=maxDay) state.day=p.day;
     else if(typeof m.transitDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(m.transitDate)){
       const restoredDay=(Date.parse(m.transitDate+'T12:00:00Z')-startMs)/dayMs;
-      if(Number.isInteger(restoredDay)&&restoredDay>=0&&restoredDay<data.count&&dateString(restoredDay)===m.transitDate)state.day=restoredDay;
+      if(Number.isInteger(restoredDay)&&restoredDay>=minDay&&restoredDay<=maxDay&&dateString(restoredDay)===m.transitDate)state.day=restoredDay;
     }
     const selected=Object.hasOwn(m,'planetIndex')?m.planetIndex:m.planet;
     if(selected===null||selected==='none')state.planet=null;
@@ -492,7 +506,7 @@
   }
   function getBirth() {
     if(!state.birthDate) return null;
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(state.birthDate)||state.birthDate<'1900-01-01'||state.birthDate>today) throw Error('Enter a birth date from 1 Jan 1900 through 16 Nov 2026.');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(state.birthDate)||state.birthDate<'1900-01-01'||state.birthDate>today) throw Error('Enter a birth date from 1 Jan 1900 through today.');
     const dateCheck=new Date(state.birthDate+'T12:00:00Z');
     if(!Number.isFinite(dateCheck.getTime())||dateCheck.toISOString().slice(0,10)!==state.birthDate) throw Error('Enter a valid birth date.');
     const time=state.birthTime||'12:00';
@@ -563,9 +577,9 @@
     get('chart-content').hidden=state.tab==='birth'&&!birth;
     get('date').disabled=state.view==='birth';
     get('slider').disabled=state.view==='birth';
-    get('prev-day').disabled=state.view==='birth'||state.day===0;
-    get('next-day').disabled=state.view==='birth'||state.day===729;
-    const transit=data[state.system][state.day];
+    get('prev-day').disabled=state.view==='birth'||state.day===minDay;
+    get('next-day').disabled=state.view==='birth'||state.day===maxDay;
+    const transit=names.map((_,i)=>data.point(state.system,state.day,i));
     const current=state.view==='birth'&&birth?birth[state.system]:transit;
     const prefix=state.view==='birth'?'Birth · ': 'Transit · ';
     get('detail').hidden=!selected;
@@ -577,7 +591,7 @@
     get('comparison').textContent='';
     if(state.view==='compare')get('comparison').textContent='Birth · '+details(names[state.planet],birth[state.system][state.planet],!!state.birthTime)+(houses?' · Natal house '+houseForLongitude(birth[state.system][state.planet][0],houses.cusps):'');
     get('current-date').textContent=fmtDate.format(new Date(startMs+state.day*dayMs));
-    if(dateTicks)dateTicks.update(state.day);
+    syncCalendar();
     get('slider').setAttribute('aria-valuetext',get('current-date').textContent+', 12:00 UTC');
     for(let i=0;i<12;i++)get('planet').options[i+1].textContent=names[i]+' · '+position(current[i][0],false)+(current[i][1]<0?' ℞':'');
     get('legend').innerHTML='<span>'+(selected?(state.view==='birth'?'Birth positions':'Transit positions'):'Zodiac'+(houses&&state.showHouses?' and natal houses':''))+' · '+(state.system==='sidereal'?'Lahiri sidereal':'Tropical')+'</span>'+(selected?'<span><i class="pc-swatch" aria-hidden="true"></i>Direct / forward</span><span><i class="pc-swatch pc-swatch-retro" aria-hidden="true"></i>℞ Retrograde</span>':'');
@@ -680,32 +694,34 @@
     const container=get('events');container.replaceChildren();
     if(!hasPlanet())return;
     const from=startMs+state.day*dayMs;
-    const events=data.events[state.system].filter(e=>e[1]===state.planet&&Date.parse(e[0])>from).slice(0,3);
-    if(!events.length){const p=document.createElement('span');p.className='text-small text-muted';p.textContent='No further changes in this view before 31 Dec 2027.';container.appendChild(p);return;}
+    const events=transitEvents().filter(e=>e[1]===state.planet&&Date.parse(e[0])>from).slice(0,3);
+    if(!events.length){const p=document.createElement('span');p.className='text-small text-muted';p.textContent='No further changes in this view before 31 Dec 2100.';container.appendChild(p);return;}
     for(const e of events){
       const date=new Date(e[0]),row=document.createElement('div'),text=document.createElement('div'),time=document.createElement('span'),label=document.createElement('span'),button=document.createElement('button');
       row.className='pc-event';text.className='pc-event-text';time.className='text-small text-muted tabular-nums';
       time.textContent=fmtDate.format(date)+' · '+fmtTime.format(date)+' UTC';
       label.textContent=e[2]==='ingress'?signs[e[3]]+' → '+signs[e[4]]:(e[2]==='retrograde'?'Turns retrograde in ':'Turns direct in ')+signs[e[3]];
-      const jump=Math.max(0,Math.ceil((date.getTime()-startMs)/dayMs));
-      button.type='button';button.className='btn btn-ghost';button.textContent='View after';button.disabled=jump>=730;
+      const jump=Math.max(minDay,Math.ceil((date.getTime()-startMs)/dayMs));
+      button.type='button';button.className='btn btn-ghost';button.textContent='View after';button.disabled=jump>maxDay;
       button.setAttribute('aria-label','View first daily snapshot after '+names[e[1]]+' '+label.textContent+' on '+fmtDate.format(date));
-      button.addEventListener('click',()=>{state.day=Math.min(729,jump);syncControls();update();save();});
+      button.addEventListener('click',()=>{state.day=Math.min(maxDay,jump);syncControls();update();save();});
       text.append(time,label);row.append(text,button);container.appendChild(row);
     }
   }
 
   function renderDrishti(points,houses,birth) {
+    get('insights').hidden=true;
     const target=get('drishti-table');
     get('use-vedic').hidden=state.system==='sidereal'&&state.houseSystem==='whole-sign';
     if(state.system!=='sidereal'||state.houseSystem!=='whole-sign'){
       target.replaceChildren();
       get('drishti-note').textContent='This Parashari drishti table uses the sidereal zodiac and whole-sign natal houses, so the table and wheel refer to the same houses.';return;
     }
-    if(!houses){target.replaceChildren();get('drishti-note').textContent='Enter the birth time and birthplace in the Birth chart tab to calculate which natal houses receive drishti.';return;}
+    if(!houses){target.replaceChildren();get('drishti-note').textContent='Load a saved profile or enter your birth date, exact time and birthplace in Birth chart to see house readings, planetary strength, D9 and D10, yogas and remedies.';return;}
     get('drishti-note').textContent=(state.view==='birth'?'Natal planets':'Transiting planets')+' · click a house to highlight it. Full Parashari aspects; Rahu/Ketu drishti is omitted because schools differ.';
     const rows=calculateGrahaDrishti({siderealLongitudes:points,ascendant:houses.ascendant});
-    renderHouseOverview(target,{positions:points,names,houses,system:state.system,view:state.view,aspects:rows,selectedHouse:state.focusHouse,onSelectHouse:house=>{
+    const insights=jyotishAnalysis(birth,houses,points,rows);
+    renderHouseOverview(target,{insights,positions:points,names,houses,system:state.system,view:state.view,aspects:rows,selectedHouse:state.focusHouse,onSelectHouse:house=>{
       state.focusHouse=house;
       get('house-focus').hidden=false;get('house-focus').textContent='Focused house '+house+' · '+houseNames[house-1];
       if(state.showHouses)drawWheel(points,birth,houses);
@@ -761,11 +777,11 @@
   function nextStation(kind) {
     if(!hasPlanet())return undefined;
     const from=startMs+state.day*dayMs;
-    return data.events[state.system].find(e=>e[1]===state.planet&&e[2]===kind&&Date.parse(e[0])>from);
+    return transitEvents().find(e=>e[1]===state.planet&&e[2]===kind&&Date.parse(e[0])>from);
   }
   function jumpStation(kind) {
     const e=nextStation(kind);if(!e)return;
-    state.day=Math.min(729,Math.ceil((Date.parse(e[0])-startMs)/dayMs));
+    state.day=Math.min(maxDay,Math.ceil((Date.parse(e[0])-startMs)/dayMs));
     syncControls();update();save();
   }
   function renderMotion() {
@@ -773,8 +789,8 @@
     const selected=hasPlanet();
     get('motion-key').hidden=!selected;
     const retro=nextStation('retrograde'),direct=nextStation('direct');
-    get('next-retro').disabled=!retro||Math.ceil((Date.parse(retro[0])-startMs)/dayMs)>729;
-    get('next-direct').disabled=!direct||Math.ceil((Date.parse(direct[0])-startMs)/dayMs)>729;
+    get('next-retro').disabled=!retro||Math.ceil((Date.parse(retro[0])-startMs)/dayMs)>maxDay;
+    get('next-direct').disabled=!direct||Math.ceil((Date.parse(direct[0])-startMs)/dayMs)>maxDay;
     get('next-retro').hidden=!selected||state.planet<2||state.planet>9;
     get('next-direct').hidden=!selected||state.planet<2||state.planet>9;
     get('station-note').hidden=!selected;
@@ -784,11 +800,11 @@
     else if(state.planet>9)get('station-note').textContent='Mean '+names[state.planet]+' stays retrograde; no station in this model.';
     else {
       const from=startMs+state.day*dayMs;
-      const previous=[...data.events[state.system]].reverse().find(e=>e[1]===state.planet&&e[2]!=='ingress'&&Date.parse(e[0])<=from);
-      const isRetro=data[state.system][state.day][state.planet][1]<0;
+      const previous=[...transitEvents()].reverse().find(e=>e[1]===state.planet&&e[2]!=='ingress'&&Date.parse(e[0])<=from);
+      const isRetro=data.point(state.system,state.day,state.planet)[1]<0;
       get('station-note').textContent=isRetro?
-        ((previous?.[2]==='retrograde'?'Retrograde began '+format(previous):'Retrograde at the start of this range')+' · '+(direct?'Direct resumes '+format(direct):'No direct station before Jan 2028')):
-        (retro?'Next retrograde begins '+format(retro):'No further retrograde start before Jan 2028');
+        ((previous?.[2]==='retrograde'?'Retrograde began '+format(previous):'Retrograde at the start of this range')+' · '+(direct?'Direct resumes '+format(direct):'No direct station before Jan 2101')):
+        (retro?'Next retrograde begins '+format(retro):'No further retrograde start before Jan 2101');
     }
     const config=planetaryMotionConfig(data,state.system,state.day,state.planet);
     get('motion-config').textContent=JSON.stringify(config);
@@ -818,7 +834,7 @@
   listen(get('slider'),'input',e=>{state.day=Number(e.target.value);get('date').value=dateString(state.day);if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{update();save();});});
   listen(get('date'),'change',e=>{
     const day=(Date.parse(e.target.value+'T12:00:00Z')-startMs)/dayMs;
-    if(!Number.isInteger(day)||day<0||day>=730){e.target.value=dateString(state.day);get('error').textContent='Choose a transit date between 1 Jan 2026 and 31 Dec 2027. The last valid date is restored.';get('error').hidden=false;return;}
+    if(!Number.isInteger(day)||day<minDay||day>maxDay){e.target.value=dateString(state.day);get('error').textContent='Choose a transit date between 1 Jan 1900 and 31 Dec 2100. The last valid date is restored.';get('error').hidden=false;return;}
     state.day=day;get('slider').value=String(day);update();save();
   });
   listen(get('birth-date'),'change',e=>{state.birthDate=e.target.value;update();save();});
@@ -837,8 +853,8 @@
     else if(state.birthZone){state.birthZone='';state.zoneMode='manual';state.latitude='';state.longitude='';}
     syncControls();update();save();
   });
-  listen(get('prev-day'),'click',()=>{state.day=Math.max(0,state.day-1);syncControls();update();save();});
-  listen(get('next-day'),'click',()=>{state.day=Math.min(729,state.day+1);syncControls();update();save();});
+  listen(get('prev-day'),'click',()=>{state.day=Math.max(minDay,state.day-1);syncControls();update();save();});
+  listen(get('next-day'),'click',()=>{state.day=Math.min(maxDay,state.day+1);syncControls();update();save();});
   listen(get('next-retro'),'click',()=>jumpStation('retrograde'));
   listen(get('next-direct'),'click',()=>jumpStation('direct'));
   listen(window,'openai:set_globals',e=>{const saved=e.detail?.globals?.widgetState;if(saved&&!localOrigins.has(saved.privateContent?.origin)){readState(saved);syncControls();update();}});
@@ -846,7 +862,7 @@
   window[runtimeKey]={state,readerBaseTheme,readerBaseScheme,destroy:root.__pcCleanup};
   if(!previousState)readState(window.openai?.widgetState);
   get('birth-editor').open=!state.birthDate;
-  dateTicks=mountPlanetaryDateTicks(get('date-ticks'),{startMs,count:data.count,selectedDay:state.day,onSelectDay:day=>{state.day=day;syncControls();update();save();}});
+
   syncControls();update();
   tabObserver=new MutationObserver(()=>{const selected=get('tab-birth').getAttribute('aria-selected')==='true'?'birth':'transit';if(selected!==state.tab)selectTab(selected);});
   tabObserver.observe(root.querySelector('[role="tablist"]'),{subtree:true,attributes:true,attributeFilter:['aria-selected']});

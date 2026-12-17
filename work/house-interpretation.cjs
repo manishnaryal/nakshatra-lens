@@ -127,7 +127,7 @@ function interpretHouseInfluences(input={}) {
   if(classifications.some(s=>s.relation==='enemy'))notes.push('An enemy-sign color describes natural sign-ruler friendship. It does not by itself establish that this house will produce an adverse event.');
   else if(classifications.some(s=>s.relation==='friend'||s.relation==='own'))notes.push('Friendly or own-sign colors describe one traditional relationship; they do not guarantee a favorable event.');
   if(rawOccupants.some(i=>rawIncoming.includes(i)))notes.push('A planet listed as both occupant and aspect source is counted once in the combined synthesis.');
-  notes.push('This is an authored synthesis of traditional significations, not a quoted textual prediction. Dasha timing, house-lord strength, divisional charts, and yogas are not combined in this row.');
+  notes.push('This is an authored synthesis of traditional significations, not a quoted textual prediction.');
   return {occupantEffects,aspectEffects,dailyLife,combined,practice:context.action,notes};
 }
 module.exports={interpretHouseInfluences};
