@@ -1,6 +1,7 @@
 # Nakshatra Lens
 
 [![Checks](https://github.com/manishnaryal/nakshatra-lens/actions/workflows/checks.yml/badge.svg)](https://github.com/manishnaryal/nakshatra-lens/actions/workflows/checks.yml)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
 
 **When does Mercury turn retrograde, and where will it be in your birth chart?** Follow a planet across the zodiac, jump to its next change of direction, and compare the sky on any day from 1900 to 2100 with the sky at birth.
 
@@ -44,8 +45,11 @@ In this fictional chart, no planet occupies H1. Four planets cast aspects on it.
 
 ## Privacy and accuracy
 
+**How close are the positions to Swiss Ephemeris?** In a [reproducible comparison](docs/references.md#longitude-benchmark) of 8,040 Lahiri sidereal longitudes on 804 dates, **97.92% were within 20 arcseconds**. The largest difference was 68.31″ for the Moon. This measures sampled planetary positions. It does not establish a maximum error for every date, house cusp, event time or prediction.
+
 - **Birth details are optional.** The standalone app stores profiles and preferences in your browser. Anyone using that browser profile may be able to see them. Clearing browser data can remove them. [Profile help](docs/guide.md#privacy-and-troubleshooting)
 - **Birth time matters.** Without a time, the app estimates positions at noon UTC. Houses and divisional charts need an accurate time and location.
+- **Check older profiles.** Earlier versions could assume UTC when a manual offset was missing. Confirm the historical offset, including daylight saving. Enter `0` only for an actual UTC offset of zero.
 - **Calculations and interpretations have different limits.** Astronomical positions can be checked against observations. Research has not established astrology as a reliable predictor of life events. [Evidence and examples](docs/guide.md#where-does-science-come-in)
 - **Methods vary by tradition.** Shadbala is an estimate. Yoga, dosha and Lal Kitab coverage is selective. [Methods, sources and credits](docs/references.md)
 
@@ -61,8 +65,8 @@ npm test --prefix work
 python -X utf8 work/build_visual.py
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for prerequisites, browser checks and export instructions. Please use fictional examples in [bug reports and feature requests](https://github.com/manishnaryal/nakshatra-lens/issues/new/choose). Follow [SECURITY.md](SECURITY.md) for sensitive reports.
+Run `python -X utf8 work/check_export.py --refresh` after building to update the existing standalone HTML. This path requires no Codex plugin. See [contributing](CONTRIBUTING.md) for prerequisites and portable browser checks, and [release checks](RELEASE.md) for the privacy audit. Please use fictional examples in [bug reports and feature requests](https://github.com/manishnaryal/nakshatra-lens/issues/new/choose). Follow [SECURITY.md](SECURITY.md) for sensitive reports.
 
 ## License and attribution
 
-No open-source license has been selected for the original project code. Third-party software and data have their own terms. See [credits and usage notes](docs/references.md#third-party-notices).
+Nakshatra Lens is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (SPDX `AGPL-3.0-only`). It is distributed without warranty. Third-party software, data and texts retain their own terms. See [credits and usage notes](docs/references.md#third-party-notices).

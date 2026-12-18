@@ -89,7 +89,8 @@ function shadbala(b,h){
   return classical.map(i=>{
     const sign=sg(x[i]),d=x[i]%30,house=cycle(sign-asc);
     let place=60-arc(x[i],peaks[i])/3+[60,30,15][house%3];
-    if(Math.floor(d/10)===[0,1,2,1,0,0,2][i])place+=15;
+    // Drekkana bala: male (Sun, Mars, Jupiter) 1st, neuter (Mercury, Saturn) 2nd, female (Moon, Venus) 3rd.
+    if(Math.floor(d/10)===[0,2,1,2,0,0,1][i])place+=15;
     for(const n of [1,2,3,7,9,12,30]){
       const s=division(x[i],n),r=rulers[s];
       if((n===1||n===9)&&s%2===Number(i===1||i===3))place+=15;
@@ -194,7 +195,7 @@ function enrichHouse(row,c){
   else if(ease.length)clauses.push('Support comes from '+lens(ease)+'.');
   if(involved.length>1&&!ease.length&&!strain.length)clauses.push('Balance '+ps[involved[0]].lens+' with '+ps[involved[1]].lens+'.');
   const role=n[lord].role;
-  clauses.push(names[lord]+' is '+(role.includes('benefic')||role==='Benefic'?'a functional benefic here, favouring steady development':role==='Malefic'?'a functional malefic here, drawing attention to competing demands':'a '+role.toLowerCase()+' influence here')+'.');
+  clauses.push(names[lord]+' is '+(role.includes('benefic')||role==='Benefic'?'a functional benefic here, favouring steady development':role==='Malefic'?'a functional malefic here, drawing attention to competing demands':(/^[aeiou]/i.test(role)?'an ':'a ')+role.toLowerCase()+' influence here')+'.');
   if(timing.length===2)clauses.push('Both period lords connect to this house, making it a focus for this interval.');
   if(timing.length)clauses.push(timing.map(a=>{
     const i=a.bodyIndex;
@@ -258,7 +259,7 @@ function showInsights(c,b,h){
   }
   const rao='https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf';
   const head=el(host,'div',undefined,'viz-row');
-  el(head,'strong',natal?'Natal factors':periods.length?periods.map((p,k)=>p.lord+(k?' antardasha':' mahadasha')).join(' · '):'Outside the 120-year natal timeline');
+  el(head,'strong',natal?'Natal factors':periods.length?periods.map((p,k)=>p.lord+(k?' antardasha':' mahadasha')).join(' · '):startMs+state.day*dayMs<c.schedule.birthUtcMs?'Before the birth date · no dasha period yet':'Outside the 120-year natal timeline');
   if(periods.length)el(head,'span','Until '+fmtDate.format(new Date(periods.at(-1).visibleEndMs))+' UTC','text-small');
   const status=a=>[a.dignity,a.retro?'℞':'',a.combust?'Combust '+a.gap.toFixed(1)+'°':''].filter(Boolean).join(' · ');
   if(periods.length){
@@ -276,7 +277,7 @@ function showInsights(c,b,h){
   const power=section('strength','Shadbala · estimated natal strength');
   table(power,['Graha','Sthana','Dig','Kala','Cheshta','Naisargika','Drik','Rupas','Reference'],c.strength.map(({values,total},i)=>[names[i],...values.map(v=>v.toFixed(1)),total.toFixed(2),minimum[i]]));
   el(power,'div','Position, direction, time, motion, natural strength and aspects are in virupas. 60 virupas = 1 rupa. Capacity and favourable outcomes are different concepts.');
-  el(power,'div','Estimate using seven vargas, angular distance, local mean solar time, lunar phase, declination, sunrise weekday and planetary hour. Year and month lords use the first civil day. Motion uses the angular distance between the fast reference and the midpoint of mean and true longitude, with solar declination and lunar phase for the lights. Aspects use interpolated quarter weights. Planetary war and special aspect corrections are omitted.'+(c.strength[0].normal?'':' Polar fallback uses 06–18 local mean solar hours.'));
+  el(power,'div','Estimate using seven vargas, angular distance, local mean solar time, lunar phase, declination, sunrise weekday and planetary hour. Year and month lords use the first civil day. Motion uses the angular distance between the fast reference and the midpoint of mean and true longitude, with solar declination and lunar phase for the lights. Aspects use interpolated quarter weights, with full strength for the special aspects of Mars, Jupiter and Saturn. Planetary war is omitted.'+(c.strength[0].normal?'':' Polar fallback uses 06–18 local mean solar hours.'));
   link(power,'Shadbala components and reference levels','https://jatakaveda.com/library/study/shadbala/');
   link(power,'JPL · approximate mean longitudes','https://ssd.jpl.nasa.gov/planets/approx_pos.html');
   const scores=section('points','Ashtakavarga · natal bindus by sign');

@@ -9,7 +9,29 @@
 | [NASA Jet Propulsion Laboratory planetary elements](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | Mean longitudes used in the estimated motion component of Shadbala. |
 | [GeoNames geographical database](https://download.geonames.org/export/dump/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | City coordinates and time zones. The project selected and reformatted 1,606 locations for offline search. See [selection and attribution](../work/birth-places-source.json). |
 
-### Jyotish and traditional practices
+## Longitude benchmark
+
+The [accuracy script](../work/accuracy.py) compares the birth-position routine against Swiss Ephemeris 2.10.03 using Moshier and Lahiri. It samples noon UTC on the 15th of January, April, July and October in every year from 1900 through 2100. Each error is the shorter angular distance between two geocentric longitudes. One degree contains 3,600 arcseconds.
+
+| Sample | Within 20″ | Largest difference |
+| --- | ---: | ---: |
+| Sun, Moon and Mercury through Pluto | 7,873 of 8,040 (97.92%) | 68.31″ |
+| Moon | 642 of 804 | 68.31″ |
+| Venus | 803 of 804 | 20.59″ |
+| Neptune | 800 of 804 | 20.84″ |
+
+Mean nodes are reported separately because their monthly reference data comes from Swiss Ephemeris. The test uses Astronomy Engine even for dates where the transit wheel uses precomputed daily data. It does not validate house cusps, retrograde stations, dasha boundaries, interpretive rules or time-zone records. A small difference can change a sign, nakshatra or divisional placement near a boundary.
+
+To reproduce the comparison, first install the JavaScript dependencies as described in [Contributing](../CONTRIBUTING.md). In a Python virtual environment, run the following from the repository root.
+
+```sh
+python -m pip install pysweph==2.10.3.6
+python -X utf8 work/accuracy.py
+```
+
+The normal browser build uses the checked-in data. To regenerate the two transit data files, run [build_ephemeris.py](../work/build_ephemeris.py) and [build_extended_transits.py](../work/build_extended_transits.py) in that environment. These commands overwrite the corresponding JSON files. Review changes before rebuilding.
+
+## Jyotish and traditional practices
 
 - P. V. R. Narasimha Rao, [Vedic Astrology: An Integrated Approach](https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf). Tables 6–7 cover sign rulers and friendships. See §7.2 and Table 16 for house and planet themes, §10.2 for drishti, §§16.2–16.3 for Vimshottari and [§§34.3–34.4](https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=465) for practices and hymns.
 - M. S. Mehta, [Ashtakvarga — Concept and Application, PDF p. 10](https://storage.yandexcloud.net/j108/library/lahxrclh/M.S._Mehta_-_Ashtakvarga_-_concept_%26_application.pdf#page=10). Contribution tables for raw bindu counts.
@@ -23,7 +45,7 @@ The project combines these references with its own wording, daily examples and r
 
 - **Astronomy Engine** includes Donald Cross’s MIT notice in the bundled browser code. Preserve that notice when distributing copies. See the [upstream license](https://github.com/cosinekitty/astronomy/blob/master/LICENSE).
 - **GeoNames** provides the underlying place data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The local subset changes the selection and format. Preserve attribution, the license link and a description of changes.
-- **Swiss Ephemeris** supplied the calculations behind the precomputed tables. See [Astrodienst’s licensing information](https://www.astro.com/swisseph/swephinfo_e.htm) before redistributing derived data or adding the library to a service.
+- **Swiss Ephemeris** by Astrodienst supplied the calculations behind the precomputed tables. The optional Python generators use the AGPL licensing option. See [Astrodienst’s licensing information](https://www.astro.com/swisseph/swephinfo_e.htm). This project’s choice of AGPL v3 does not determine the copyright status of computed facts or change third-party terms.
 - **Codex Visualize** provides the standalone wrapper and hosted chart code. Review the applicable distribution terms before repackaging these components. The bibliography credits interpretive sources and does not grant rights to republish linked texts.
 
 ## Development tools

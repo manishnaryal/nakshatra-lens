@@ -113,7 +113,7 @@
   </style>
   <header class="pc-header">
   <div class="pc-heading">
-    <h2>Planetary positions</h2>
+    <h2>Nakshatra Lens</h2>
     <span class="text-small text-muted">Geocentric zodiac · 1900–2100 transits</span>
   </div>
   <div class="pc-header-actions">
@@ -190,7 +190,7 @@
         <input class="form-control" id="pc-longitude" type="number" min="-180" max="180" step="any" placeholder="e.g. 0.119">
       </label>
         <label class="form-label">UTC offset at birth · hours
-          <input class="form-control" id="pc-offset" type="number" min="-12" max="14" step="any" value="0" placeholder="e.g. 5.5">
+          <input class="form-control" id="pc-offset" type="number" min="-12" max="14" step="any" value="" placeholder="e.g. 5.5">
         </label>
     </div>
     <span id="pc-zone-note" class="text-small text-muted">Use the UTC offset in effect on the birth date, including daylight saving.</span>
@@ -265,6 +265,7 @@
   <details>
   <summary class="cursor-interaction text-small">Calculation notes and sources</summary>
   <div class="pc-section pc-disclosure-body">
+  <div class="text-small"><a href="https://github.com/manishnaryal/nakshatra-lens" target="_blank" rel="noopener noreferrer">Nakshatra Lens · source code</a> · <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU AGPL v3</a> · Provided without warranty. Third-party notices apply.</div>
   <div class="text-small text-muted">Daily positions at noon UTC use Swiss Ephemeris for 2026–27 and Astronomy Engine with interpolated Lahiri offsets elsewhere. Station and sign changes use Swiss Ephemeris except lunar ingresses, solved with Astronomy Engine. Small discrepancies are possible near boundaries. ℞ Retrograde · Rahu / Ketu = mean lunar nodes · House meanings and dasha themes are traditional interpretations, not guaranteed outcomes.</div>
   <div class="text-small text-muted">Label colors use the planet's natural relationship to the ruler of its occupied sidereal sign: yellow = enemy; lavender = friendly or own sign. Neutral signs are unshaded. This is separate from house number, exaltation, debilitation, and temporary friendship. Rahu, Ketu, and outer planets are unclassified. <a href="https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=49" target="_blank" rel="noopener">Natural friendship reference · Table 7</a>.</div>
   <div class="text-small text-muted">Place coordinates and time zones: <a href="https://www.geonames.org/about.html" target="_blank" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</div>
@@ -321,7 +322,7 @@
   const fmtFullDate = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
   const fmtTime = new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'UTC'});
   const previousState=previousRuntime?.state||root.__pcState;
-  const state = {system:'sidereal',day:todayDay,planet:2,view:'transit',tab:'transit',compare:false,birthDate:'',birthTime:'',offset:'0',place:'',latitude:'',longitude:'',birthZone:'',zoneMode:'manual',houseSystem:'whole-sign',showHouses:true,focusHouse:null,profiles:[],nightReading:null,...previousState};
+  const state = {system:'sidereal',day:todayDay,planet:2,view:'transit',tab:'transit',compare:false,birthDate:'',birthTime:'',offset:'',place:'',latitude:'',longitude:'',birthZone:'',zoneMode:'manual',houseSystem:'whole-sign',showHouses:true,focusHouse:null,profiles:[],nightReading:null,...previousState};
   const readerBaseTheme=previousRuntime&&Object.hasOwn(previousRuntime,'readerBaseTheme')?previousRuntime.readerBaseTheme:document.documentElement.getAttribute('data-theme');
   const readerBaseScheme=previousRuntime?.readerBaseScheme??document.documentElement.style.colorScheme;
   const readingPreference=window.matchMedia('(prefers-color-scheme: dark)');
@@ -368,13 +369,15 @@
     if(!['manual','city'].includes(result.zoneMode)||result.birthZone.length>80)return null;
     if(result.zoneMode==='city'){try{if(!result.birthZone)return null;new Intl.DateTimeFormat('en',{timeZone:result.birthZone});}catch{return null;}}
     for(const field of ['latitude','longitude','offset']){
+      // A city time zone supplies the offset, so a city profile may leave it blank.
+      if(field==='offset'&&result.zoneMode==='city'&&!result[field])continue;
       if(!result[field]||result[field].length>24||!Number.isFinite(Number(result[field])))return null;
       result[field]=String(Number(result[field]));
     }
     if(Math.abs(Number(result.latitude))>=90||Math.abs(Number(result.longitude))>180||Number(result.offset)<-12||Number(result.offset)>14)return null;
     return result;
   }
-  function profileFingerprint(profile){return JSON.stringify(profileFields.map(field=>profile[field]));}
+  function profileFingerprint(profile){return JSON.stringify(profileFields.map(field=>field==='offset'&&profile.zoneMode==='city'?'':profile[field]));}
   function currentProfile(){return normalizeProfile({id:'current',...Object.fromEntries(profileFields.map(field=>[field,state[field]]))});}
   function matchingProfile(){const current=currentProfile();return current?state.profiles.find(p=>profileFingerprint(p)===profileFingerprint(current)):undefined;}
   function profileLabel(profile){return fmtFullDate.format(new Date(profile.birthDate+'T12:00:00Z'))+' · '+profile.birthTime+' · '+profile.place;}
@@ -390,12 +393,13 @@
     return result;
   }
   function packProfiles(){return state.profiles.map(profile=>[profile.id,...profileFields.map(field=>profile[field])]);}
+  let renderedProfiles;
   function renderProfiles(){
     const select=get('profile'),active=matchingProfile(),signature=JSON.stringify(packProfiles());
-    if(select.dataset.profiles!==signature){
+    if(renderedProfiles!==signature){
       select.replaceChildren();const placeholder=document.createElement('option');placeholder.value='';placeholder.disabled=true;placeholder.textContent=state.profiles.length?'Choose a saved profile':'No saved profiles';select.appendChild(placeholder);
       for(const profile of state.profiles){const option=document.createElement('option');option.value=profile.id;option.textContent=profileLabel(profile);select.appendChild(option);}
-      select.dataset.profiles=signature;
+      renderedProfiles=signature;
     }
     select.value=active?.id||'';select.disabled=!state.profiles.length;
     if(active)select.setAttribute('data-tooltip',profileLabel(active));else select.removeAttribute('data-tooltip');
@@ -519,7 +523,7 @@
       utc=birthTimeCache.utcMs;offset=birthTimeCache.offsetHours;
       get('offset').value=String(Number(offset.toFixed(8)));
     }else{
-      if(state.birthTime&&(state.offset.trim()===''||!Number.isFinite(offset)||offset < -12||offset>14)) throw Error('Enter the UTC offset at birth, between −12 and +14 hours.');
+      if(state.birthTime&&(state.offset.trim()===''||!Number.isFinite(offset)||offset < -12||offset>14)) throw Error('Choose your birthplace from the list, or enter the UTC offset at birth (between −12 and +14 hours).');
       utc=Date.parse(state.birthDate+'T'+time+':00Z')-offset*3600000;
     }
     const key=utc;
@@ -840,7 +844,13 @@
   listen(get('birth-date'),'change',e=>{state.birthDate=e.target.value;update();save();});
   listen(get('birth-time'),'change',e=>{state.birthTime=e.target.value;update();save();});
   listen(get('offset'),'change',e=>{state.offset=e.target.value;update();save();});
-  listen(get('zone-mode'),'change',e=>{if(e.target.value==='manual'&&birthTimeCache)state.offset=String(birthTimeCache.offsetHours);state.zoneMode=e.target.value;syncControls();update();save();});
+  listen(get('zone-mode'),'change',e=>{
+    if(e.target.value==='manual'){
+      const key=state.birthDate+'|'+state.birthTime+'|'+state.birthZone;
+      state.offset=birthTimeCache?.key===key?String(birthTimeCache.offsetHours):'';
+    }
+    state.zoneMode=e.target.value;syncControls();update();save();
+  });
   for(const field of ['latitude','longitude'])listen(get(field),'change',e=>{state[field]=e.target.value;update();save();});
   listen(get('place'),'input',e=>{
     const query=e.target.value.trim().toLowerCase(),list=get('place-options');list.replaceChildren();
@@ -850,7 +860,11 @@
   listen(get('place'),'change',e=>{
     state.place=e.target.value;const place=places.find(p=>p[0].toLowerCase()===state.place.trim().toLowerCase());
     if(place){state.place=place[0];state.latitude=String(place[1]);state.longitude=String(place[2]);state.birthZone=place[3];state.zoneMode='city';}
-    else if(state.birthZone){state.birthZone='';state.zoneMode='manual';state.latitude='';state.longitude='';}
+    else if(state.birthZone){
+      // A different location needs an explicit offset. Never reuse the previous city's offset.
+      state.offset='';birthTimeCache=null;
+      state.birthZone='';state.zoneMode='manual';state.latitude='';state.longitude='';
+    }
     syncControls();update();save();
   });
   listen(get('prev-day'),'click',()=>{state.day=Math.max(minDay,state.day-1);syncControls();update();save();});
