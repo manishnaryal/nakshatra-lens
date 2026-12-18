@@ -28,6 +28,8 @@
 !/docs/house-readings.png
 !/outputs/
 !/work/
+# Only the self-contained app is published. Local or experimental exports,
+# such as a wrapped preview, stay ignored under outputs/.
 /outputs/*
 !/outputs/planetary-positions.html
 /work/*
@@ -59,7 +61,6 @@
 /work/ephemeris-packed.json
 !/work/planetary-positions.template.html
 !/work/build_visual.py
-!/work/export_visual.py
 !/work/pack-ephemeris.py
 !/work/ephemeris.json
 !/work/birth-places.json
@@ -74,6 +75,8 @@
 !/work/house-overview.js
 !/work/house-wheel.js
 !/work/motion-model.cjs
+!/work/motion-chart.js
+!/work/tooltip.js
 !/work/planet-style.cjs
 !/work/traditional-practices.cjs
 !/work/vedic-model.cjs

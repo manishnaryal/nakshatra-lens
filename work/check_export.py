@@ -1,28 +1,40 @@
-"""Check the browser export and local documentation links without the Codex plugin."""
-import argparse
-import html
+"""Check the self-contained browser app and local documentation links.
+
+Run after `python -X utf8 work/build_visual.py`. The published page must be the
+build output itself: one HTML file with inline code and data, no wrapper and no
+network dependencies. External links for reading references are allowed.
+"""
 import re
 from pathlib import Path
 
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--refresh", action="store_true", help="Replace the app inside the existing export")
-args = parser.parse_args()
 root = Path(__file__).resolve().parent.parent
-fragment = (root / "work/planetary-positions.inline.html").read_text(encoding="utf-8")
-destination = root / "outputs/planetary-positions.html"
-export = destination.read_text(encoding="utf-8")
-if args.refresh:
-    start = html.escape('<div id="planetary-compass">')
-    end = html.escape("\n<script>\n[wrapper boundary removed from history]")
-    if export.count(start) != 1 or export.count(end) != 1:
-        raise SystemExit("Unknown browser wrapper. Re-export using the Visualize plugin.")
-    a, b = export.index(start), export.index(end)
-    if a >= b or not html.escape(fragment).startswith(start) or not fragment.rstrip().endswith("</script>"):
-        raise SystemExit("Invalid fragment or wrapper. Export left unchanged.")
-    export = export[:a] + html.escape(fragment) + export[b:]
-    destination.write_text(export, encoding="utf-8")
-if export.count(html.escape(fragment)) != 1:
-    raise SystemExit("The browser copy differs from the build. See CONTRIBUTING.md.")
+published = (root / "outputs/planetary-positions.html").read_text(encoding="utf-8")
+fragment_path = root / "work/planetary-positions.inline.html"
+problems = []
+
+if fragment_path.is_file() and fragment_path.read_text(encoding="utf-8").rstrip() not in published:
+    problems.append("outputs/planetary-positions.html differs from the build. Run work/build_visual.py.")
+if not published.startswith("<!DOCTYPE html>"):
+    problems.append("The published page must be a complete HTML document.")
+policy = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)"', published)
+if not policy or "default-src 'none'" not in policy.group(1) or re.search(r"https?:|\*", policy.group(1)):
+    problems.append("The page must keep a Content-Security-Policy that blocks network access.")
+network = {
+    "external script": r"<script[^>]*\bsrc\s*=",
+    "external stylesheet": r"<link\b[^>]*\bhref\s*=",
+    "frame": r"<iframe\b|\bsrcdoc\s*=",
+    "dynamic import": r"\bimport\s*\(\s*['\"`]",
+    "network request": r"\bfetch\s*\(|\bXMLHttpRequest\b|\bnew\s+(?:WebSocket|EventSource|Worker)\b|\bsendBeacon\b",
+    "remote CSS resource": r"@import\b|url\(\s*['\"]?(?:https?:)?//",
+    "remote media": r"<(?:img|audio|video|source|embed|object)\b[^>]*\b(?:src|data)\s*=\s*['\"]?(?:https?:)?//",
+    "wrapper host API": r"window\.openai|openai:set_globals|oaistatic\.com|unpkg\.com",
+}
+for label, pattern in network.items():
+    if re.search(pattern, published):
+        problems.append(f"Found a {label} in outputs/planetary-positions.html.")
+for notice in ["MIT License", "Don Cross", "geonames.org", "creativecommons.org/licenses/by/4.0/", "gnu.org/licenses/agpl-3.0"]:
+    if notice not in published:
+        problems.append(f"Missing notice in the published page: {notice}")
 
 for page in [*root.glob("*.md"), *(root / "docs").glob("*.md")]:
     content = page.read_text(encoding="utf-8")
@@ -32,9 +44,12 @@ for page in [*root.glob("*.md"), *(root / "docs").glob("*.md")]:
         name, _, anchor = link.partition("#")
         target = page.parent / name if name else page
         if not target.is_file():
-            raise SystemExit(f"{page.name}: missing {link}")
-        if anchor and target.suffix == ".md":
+            problems.append(f"{page.name}: missing {link}")
+        elif anchor and target.suffix == ".md":
             headings = re.findall(r"^#+ (.+)$", target.read_text(encoding="utf-8"), re.M)
             if anchor not in [re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in headings]:
-                raise SystemExit(f"{page.name}: missing heading {link}")
-print("Browser copy and documentation links match.")
+                problems.append(f"{page.name}: missing heading {link}")
+
+if problems:
+    raise SystemExit("\n".join(problems))
+print("Self-contained browser app and documentation links checked.")

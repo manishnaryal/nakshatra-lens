@@ -1,7 +1,9 @@
 <div id="planetary-compass">
   <style>
     :root:has(#planetary-compass) { --background: light-dark(#faf8f4, #1c1b18); --color-background-primary: light-dark(#faf8f4, #1c1b18); background: var(--background); }
-    :root:has(#planetary-compass[data-reader-theme="dark"]), :root:has(#planetary-compass[data-reader-theme="light"]) {
+    :root:has(#planetary-compass) {
+      --font-size-base: 14px; --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      --viz-series-1: light-dark(#2f6bd0, #7eaaf5); --radius: 8px;
       --foreground: light-dark(#1a1c1f, #eceae4); --card: light-dark(#f2efe9, #292620); --card-foreground: var(--foreground);
       --popover: light-dark(#faf8f4, #302c25); --popover-foreground: var(--foreground);
       --primary: light-dark(#292724, #ece9e2); --primary-foreground: light-dark(#faf8f4, #1c1b18);
@@ -11,12 +13,13 @@
       --destructive: light-dark(#a44312, #ffb27f); --border: color-mix(in srgb, var(--foreground) 17%, transparent);
       --input: var(--border); --ring: color-mix(in srgb, var(--foreground) 40%, transparent);
     }
+    :root:has(#planetary-compass) { color-scheme: light dark; }
     :root:has(#planetary-compass[data-reader-theme="dark"]) { color-scheme: dark; }
     :root:has(#planetary-compass[data-reader-theme="light"]) { color-scheme: light; }
     #planetary-compass { color: var(--foreground); background: var(--background); display: grid; gap: calc(var(--font-size-base) * .75); width: 100%; margin-inline: auto; }
     #planetary-compass { --pc-direct: light-dark(#16834a, #62d891); --pc-retrograde: light-dark(#cb3a40, #ff767c); --pc-friend: light-dark(#e9ddff, #49345f); --pc-enemy: light-dark(#ffed9a, #66551b); }
     #planetary-compass .pc-panel, #planetary-compass .pc-section { display: grid; gap: calc(var(--font-size-base) * .75); min-width: 0; }
-    #planetary-compass .pc-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--font-size-base) * 1); padding-right: 90px; }
+    #planetary-compass .pc-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--font-size-base) * 1); }
     #planetary-compass .pc-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--font-size-base) * 1); }
     #planetary-compass .pc-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: calc(var(--font-size-base) * .75); }
     #planetary-compass .pc-field { flex: 0 1 240px; min-width: 0; }
@@ -109,6 +112,77 @@
     #planetary-compass .pc-planet-entry[data-relation="friend"], #planetary-compass .pc-planet-entry[data-relation="own"] { background: var(--pc-friend); }
     #planetary-compass .pc-motion-dot { display: inline-block; width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: var(--pc-direct); fill: var(--pc-direct); }
     #planetary-compass .pc-motion-dot[data-motion="retrograde"] { background: var(--pc-retrograde); fill: var(--pc-retrograde); }
+    /* Self-contained base styles for the standalone page. */
+    body:has(> #planetary-compass) { margin: 0; padding: clamp(12px, 2.4vw, 32px); background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: var(--font-size-base); line-height: 1.45; -webkit-text-size-adjust: 100%; }
+    #planetary-compass { font-family: var(--font-sans); font-size: var(--font-size-base); line-height: 1.45; max-width: 2200px; }
+    #planetary-compass *, #planetary-compass *::before, #planetary-compass *::after { box-sizing: border-box; }
+    #planetary-compass h2 { margin: 0; font-size: calc(var(--font-size-base) * 1.45); font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+    #planetary-compass h3 { margin: 0; font-size: calc(var(--font-size-base) * 1.15); font-weight: 600; line-height: 1.3; }
+    #planetary-compass p { margin: 0; }
+    #planetary-compass a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: .18em; }
+    #planetary-compass a:hover { text-decoration-color: currentColor; }
+    #planetary-compass .text-small { font-size: calc(var(--font-size-base) * .857143); }
+    #planetary-compass .text-muted { color: var(--muted-foreground); }
+    #planetary-compass .text-destructive { color: var(--destructive); }
+    #planetary-compass .tabular-nums { font-variant-numeric: tabular-nums; }
+    #planetary-compass .cursor-interaction { cursor: pointer; }
+    #planetary-compass summary { cursor: pointer; }
+    #planetary-compass .viz-row { display: flex; flex-wrap: wrap; align-items: end; gap: calc(var(--font-size-base) * .5); }
+    #planetary-compass :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+    #planetary-compass .form-label { display: block; min-width: 0; }
+    #planetary-compass .form-label > .form-control, #planetary-compass .form-label > .form-select { display: block; margin-top: calc(var(--font-size-base) * .35); }
+    #planetary-compass .form-control, #planetary-compass .form-select { width: 100%; min-width: 0; min-height: 2.35em; padding: .4em .7em; font: inherit; color: var(--foreground); background-color: var(--background); border: 1px solid var(--input); border-radius: var(--radius); }
+    #planetary-compass .form-control:hover, #planetary-compass .form-select:hover { border-color: var(--ring); }
+    #planetary-compass .form-control::placeholder { color: var(--muted-foreground); opacity: .8; }
+    #planetary-compass .form-select { appearance: none; padding-right: 2.2em; text-overflow: ellipsis; background-image: linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%), linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%); background-position: calc(100% - 1.05em) 55%, calc(100% - .75em) 55%; background-size: .32em .32em; background-repeat: no-repeat; }
+    #planetary-compass .form-select:disabled, #planetary-compass .form-control:disabled { opacity: .55; cursor: not-allowed; }
+    #planetary-compass .form-select option { color: var(--foreground); background: var(--popover); }
+    #planetary-compass .form-check { display: inline-flex; align-items: center; gap: .45em; cursor: pointer; user-select: none; }
+    #planetary-compass .form-check-input { width: 1.05em; height: 1.05em; margin: 0; accent-color: var(--primary); cursor: pointer; }
+    #planetary-compass .form-switch .form-check-input { appearance: none; position: relative; width: 2.1em; height: 1.2em; border-radius: 1em; background: var(--muted); border: 1px solid var(--border); transition: background-color .15s; }
+    #planetary-compass .form-switch .form-check-input::after { content: ""; position: absolute; top: 50%; left: .14em; width: .82em; height: .82em; border-radius: 50%; background: var(--background); box-shadow: 0 1px 2px rgb(0 0 0 / .25); transform: translateY(-50%); transition: left .15s; }
+    #planetary-compass .form-switch .form-check-input:checked { background: var(--primary); }
+    #planetary-compass .form-switch .form-check-input:checked::after { left: 1.08em; }
+    #planetary-compass .form-range { width: 100%; height: 1.6em; margin: 0; background: transparent; cursor: pointer; appearance: none; }
+    #planetary-compass .form-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--muted); }
+    #planetary-compass .form-range::-moz-range-track { height: 4px; border-radius: 2px; background: var(--muted); }
+    #planetary-compass .form-range::-webkit-slider-thumb { appearance: none; width: 1.3em; height: 1.3em; margin-top: calc(2px - .65em); border-radius: 50%; background: var(--primary); border: 2px solid var(--background); box-shadow: 0 0 0 1px var(--border); }
+    #planetary-compass .form-range::-moz-range-thumb { width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--primary); border: 2px solid var(--background); box-shadow: 0 0 0 1px var(--border); }
+    #planetary-compass .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 2.35em; padding: .35em .95em; font: inherit; color: var(--foreground); background: var(--background); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; white-space: nowrap; }
+    #planetary-compass .btn:hover:not(:disabled) { background: var(--accent); }
+    #planetary-compass .btn:disabled { opacity: .5; cursor: not-allowed; }
+    #planetary-compass .btn-primary { color: var(--primary-foreground); background: var(--primary); border-color: var(--primary); }
+    #planetary-compass .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 86%, var(--background)); }
+    #planetary-compass .btn-ghost { background: transparent; border-color: transparent; color: var(--muted-foreground); }
+    #planetary-compass .btn-ghost:hover:not(:disabled) { color: var(--foreground); }
+    #planetary-compass .nav { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: calc(var(--radius) + 3px); background: var(--secondary); }
+    #planetary-compass .nav-link { padding: .35em .95em; font: inherit; color: var(--muted-foreground); background: transparent; border: 0; border-radius: var(--radius); cursor: pointer; }
+    #planetary-compass .nav-link:hover { color: var(--foreground); }
+    #planetary-compass .nav-link.active { color: var(--foreground); background: var(--background); box-shadow: 0 0 0 1px var(--border); }
+    #planetary-compass .table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    #planetary-compass .table th, #planetary-compass .table td { padding: .55em .65em; text-align: left; border-bottom: 1px solid var(--border); }
+    #planetary-compass .table th { font-weight: 600; color: var(--muted-foreground); }
+    #planetary-compass .table-sm th, #planetary-compass .table-sm td { padding: .35em .5em; }
+    #planetary-compass .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    #planetary-compass .pc-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    #planetary-compass .pc-motion-chart { display: grid; gap: calc(var(--font-size-base) * .3); margin: 0; min-width: 0; }
+    #planetary-compass .pc-motion-title { font-weight: 600; }
+    #planetary-compass .pc-motion-plot { min-width: 0; }
+    #planetary-compass .pc-motion-svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+    #planetary-compass .pc-motion-svg text { fill: var(--muted-foreground); font-size: calc(var(--font-size-base) * .857143); font-family: inherit; }
+    #planetary-compass .pc-motion-svg .pc-motion-axis-title { fill: var(--foreground); }
+    #planetary-compass .pc-motion-grid line { stroke: var(--border); stroke-width: 1; }
+    #planetary-compass .pc-motion-grid line.pc-motion-zero { stroke: var(--ring); }
+    #planetary-compass .pc-motion-frame { fill: none; stroke: var(--border); stroke-dasharray: 4 4; }
+    #planetary-compass .pc-motion-reference { stroke: var(--foreground) !important; stroke-opacity: .55; stroke-dasharray: 4 3; }
+    #planetary-compass .pc-motion-line { fill: none; stroke: var(--pc-direct); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+    #planetary-compass .pc-motion-line[data-motion="retrograde"] { stroke: var(--pc-retrograde); }
+    #planetary-compass .pc-motion-guide { stroke: var(--muted-foreground); stroke-opacity: .5; }
+    #planetary-compass .pc-motion-marker { fill: var(--pc-direct); stroke: var(--background); stroke-width: 2; }
+    #planetary-compass .pc-motion-marker[data-motion="retrograde"] { fill: var(--pc-retrograde); }
+    #planetary-compass .pc-motion-readout { min-height: 1.45em; color: var(--muted-foreground); }
+    @media (prefers-reduced-motion: reduce) { #planetary-compass .form-switch .form-check-input, #planetary-compass .form-switch .form-check-input::after { transition: none; } }
+    .pc-tooltip { position: fixed; z-index: 1000; max-width: min(320px, calc(100vw - 16px)); padding: .4em .65em; font: 400 calc(var(--font-size-base) * .857143)/1.4 var(--font-sans); color: var(--popover-foreground); background: var(--popover); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 4px 14px rgb(0 0 0 / .14); pointer-events: none; }
     #planetary-compass [hidden] { display: none !important; }
   </style>
   <header class="pc-header">
@@ -234,7 +308,7 @@
   </div>
   </div>
   <div class="pc-secondary">
-  <section id="pc-motion" data-viz-composition>
+  <section id="pc-motion">
     <div class="pc-events">
       <div class="viz-row">
         <button type="button" class="btn" id="pc-next-retro">Next retrograde start</button>
@@ -242,10 +316,9 @@
       </div>
       <span id="pc-station-note" class="text-small tabular-nums" aria-live="polite"></span>
       <span id="pc-motion-key" class="text-small text-muted">Rising line = direct · falling line = retrograde · day 0 = selected transit date</span>
-      <div data-viz-container></div>
-      <span id="pc-motion-loading" class="text-small text-muted">Loading motion plot…</span>
+      <div id="pc-motion-chart"></div>
     </div>
-    <script type="application/json" data-viz-chart id="pc-motion-config">__MOTION_INITIAL__</script>
+    <script type="application/json" id="pc-motion-config">__MOTION_INITIAL__</script>
   </section>
   <div class="pc-section">
   <details id="pc-dashas">
@@ -265,7 +338,7 @@
   <details>
   <summary class="cursor-interaction text-small">Calculation notes and sources</summary>
   <div class="pc-section pc-disclosure-body">
-  <div class="text-small"><a href="https://github.com/manishnaryal/nakshatra-lens" target="_blank" rel="noopener noreferrer">Nakshatra Lens source code</a> · <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU AGPL v3</a> · Provided without warranty. The standalone HTML file as a whole is excluded from this license grant. OpenAI’s Codex Visualize wrapper and hosted chart code are third-party components. <a href="https://github.com/manishnaryal/nakshatra-lens/blob/main/docs/references.md#third-party-notices" target="_blank" rel="noopener noreferrer">Third-party notices</a></div>
+  <div class="text-small"><a href="https://github.com/manishnaryal/nakshatra-lens" target="_blank" rel="noopener noreferrer">Nakshatra Lens source code</a> · <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer">GNU AGPL v3</a> · Provided without warranty. This self-contained file also bundles Astronomy Engine (MIT) and GeoNames place data (CC BY 4.0). <a href="https://github.com/manishnaryal/nakshatra-lens/blob/main/docs/references.md#third-party-notices" target="_blank" rel="noopener noreferrer">Third-party notices</a></div>
   <div class="text-small text-muted">Daily positions at noon UTC use Swiss Ephemeris for 2026–27 and Astronomy Engine with interpolated Lahiri offsets elsewhere. Station and sign changes use Swiss Ephemeris except lunar ingresses, solved with Astronomy Engine. Small discrepancies are possible near boundaries. ℞ Retrograde · Rahu / Ketu = mean lunar nodes · House meanings and dasha themes are traditional interpretations, not guaranteed outcomes.</div>
   <div class="text-small text-muted">Label colors use the planet's natural relationship to the ruler of its occupied sidereal sign: yellow = enemy; lavender = friendly or own sign. Neutral signs are unshaded. This is separate from house number, exaltation, debilitation, and temporary friendship. Rahu, Ketu, and outer planets are unclassified. <a href="https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=49" target="_blank" rel="noopener">Natural friendship reference · Table 7</a>.</div>
   <div class="text-small text-muted">Place coordinates and time zones: <a href="https://www.geonames.org/about.html" target="_blank" rel="noopener">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</div>
@@ -286,6 +359,8 @@
   })();
 /*__DECODE_EPHEMERIS__*/
 /*__MOTION_MODEL__*/
+/*__MOTION_CHART__*/
+/*__TOOLTIPS__*/
 /*__HOUSE_MODEL__*/
 /*__BIRTH_TIME__*/
 /*__PLANET_STYLE__*/
@@ -407,8 +482,7 @@
   }
   function profileMessage(text,error=false){const status=get('profile-status');status.textContent=text;status.hidden=false;status.className='text-small'+(error?' text-destructive':'');status.setAttribute('role',error?'alert':'status');}
   get('planet').replaceChildren();
-  get('motion').querySelector('[data-viz-container]').replaceChildren();
-  get('motion-loading').hidden=false;
+  get('motion-chart').replaceChildren();
   const noneOption=document.createElement('option');noneOption.value='none';noneOption.textContent='None';get('planet').appendChild(noneOption);
   names.forEach((name,i) => {
     const opt = document.createElement('option'); opt.value=String(i); opt.textContent=name; get('planet').appendChild(opt);
@@ -444,11 +518,49 @@
   function stateSnapshot() {
     return {modelContent:{system:state.system,transitDate:dateString(state.day),planet:hasPlanet()?names[state.planet]:null,planetIndex:state.planet,view:state.view,tab:state.tab,houseSystem:state.houseSystem,focusHouse:state.focusHouse},privateContent:{day:state.day,birthDate:state.birthDate,birthTime:state.birthTime,offset:state.offset,place:state.place,latitude:state.latitude,longitude:state.longitude,birthZone:state.birthZone,zoneMode:state.zoneMode,houseSystem:state.houseSystem,showHouses:state.showHouses,compare:state.compare,focusHouse:state.focusHouse,profiles:packProfiles(),nightReading:state.nightReading,origin:instanceId}};
   }
+  // Browser storage for preferences and birth profiles. The snapshot keeps the
+  // {modelContent, privateContent} shape. Earlier standalone copies saved it under
+  // older keys; read those once when the current key is empty.
+  const stateStore=(()=>{
+    const key='nakshatra-lens:state-v1';
+    const previousPrefix='codex:visualization-widget-state-v2:';
+    const previousKey=previousPrefix+'astrology:planetary-positions';
+    const storage=()=>{try{return window.localStorage;}catch{return null;}};
+    function parse(text){
+      if(typeof text!=='string'||new TextEncoder().encode(text).length>16384)return null;
+      try{const value=JSON.parse(text);return value&&typeof value==='object'&&!Array.isArray(value)?value:null;}catch{return null;}
+    }
+    function previousText(store){
+      const current=store.getItem(previousKey);
+      if(current!==null||location.protocol!=='file:')return current;
+      // Very early file:// copies keyed the snapshot by path. Use one only when it is unambiguous.
+      const legacy=Object.keys(store).filter(k=>k.startsWith(previousPrefix+'["/')&&k.endsWith('/outputs/planetary-positions.html",""]'));
+      return legacy.length===1?store.getItem(legacy[0]):null;
+    }
+    return {
+      key,parse,
+      read(){
+        const store=storage();if(!store)return null;
+        try{
+          const saved=store.getItem(key);
+          if(saved!==null)return parse(saved);
+          const migrated=parse(previousText(store));
+          if(migrated){try{store.setItem(key,JSON.stringify(migrated));}catch{/* Keep reading the older key next time. */}}
+          return migrated;
+        }catch{return null;}
+      },
+      write(snapshot){
+        const store=storage();
+        if(!store)throw Error('Profile storage is unavailable in this browser view.');
+        try{store.setItem(key,JSON.stringify(snapshot));}
+        catch{throw Error('The browser refused to save. Check that site data is allowed and private browsing is off.');}
+      }
+    };
+  })();
   async function persistState() {
-    if(!window.openai?.setWidgetState)throw Error('Profile storage is unavailable in this view.');
     const snapshot=stateSnapshot();
     if(new TextEncoder().encode(JSON.stringify(snapshot)).length>15360)throw Error('Saved-profile storage is full. Remove an older profile before adding another.');
-    await window.openai.setWidgetState(snapshot);
+    stateStore.write(snapshot);
   }
   function save() {
     clearTimeout(savedTimer);
@@ -871,28 +983,18 @@
   listen(get('next-day'),'click',()=>{state.day=Math.min(maxDay,state.day+1);syncControls();update();save();});
   listen(get('next-retro'),'click',()=>jumpStation('retrograde'));
   listen(get('next-direct'),'click',()=>jumpStation('direct'));
-  listen(window,'openai:set_globals',e=>{const saved=e.detail?.globals?.widgetState;if(saved&&!localOrigins.has(saved.privateContent?.origin)){readState(saved);syncControls();update();}});
+  listen(window,'storage',e=>{if(e.key!==stateStore.key||!e.newValue)return;const saved=stateStore.parse(e.newValue);if(saved&&!localOrigins.has(saved.privateContent?.origin)){readState(saved);syncControls();update();}});
   root.__pcCleanup=()=>{lifecycle.abort();clearTimeout(savedTimer);if(frame)cancelAnimationFrame(frame);tabObserver?.disconnect();wheelObserver?.disconnect();dateTicks?.destroy();chart?.remove();};
   window[runtimeKey]={state,readerBaseTheme,readerBaseScheme,destroy:root.__pcCleanup};
-  if(!previousState)readState(window.openai?.widgetState);
+  if(!previousState)readState(stateStore.read());
   get('birth-editor').open=!state.birthDate;
 
   syncControls();update();
   tabObserver=new MutationObserver(()=>{const selected=get('tab-birth').getAttribute('aria-selected')==='true'?'birth':'transit';if(selected!==state.tab)selectTab(selected);});
   tabObserver.observe(root.querySelector('[role="tablist"]'),{subtree:true,attributes:true,attributeFilter:['aria-selected']});
   wheelObserver=new ResizeObserver(entries=>{const w=Math.round(entries[0].contentRect.width);if(w!==lastWidth)update();});wheelObserver.observe(get('wheel'));
-  const section=get('motion');
-  const loading=get('motion-loading');
-  import('https://persistent.oaistatic.com/plugins/visualize/charts/1.6.5/element.js').then(({mountChart})=>{
-    if(lifecycle.signal.aborted)return;
-    const apply=()=>{
-      const config=JSON.parse(section.querySelector('[data-viz-chart]').textContent);
-      if(chart)chart.config=config;
-      else chart=mountChart(section.querySelector('[data-viz-container]'),config);
-      loading.hidden=true;
-    };
-    listen(root,'pc-motion-update',apply);
-    apply();
-  }).catch(()=>{if(!lifecycle.signal.aborted)loading.textContent='The motion plot could not load from persistent.oaistatic.com. The connection may be blocked or the chart URL may have changed. The zodiac wheel and date controls still work.';});
+  installTooltips(root,lifecycle.signal);
+  chart=mountMotionChart(get('motion-chart'),JSON.parse(get('motion-config').textContent));
+  listen(root,'pc-motion-update',()=>{chart.config=JSON.parse(get('motion-config').textContent);});
 })();
 </script>

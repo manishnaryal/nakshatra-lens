@@ -46,21 +46,19 @@ The project combines these references with its own wording, daily examples and r
 - **Astronomy Engine** includes Donald Cross’s MIT notice in the bundled browser code. Preserve that notice when distributing copies. See the [upstream license](https://github.com/cosinekitty/astronomy/blob/master/LICENSE).
 - **GeoNames** provides the underlying place data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The local subset changes the selection and format. Preserve attribution, the license link and a description of changes.
 - **Swiss Ephemeris** by Astrodienst supplied the calculations behind the precomputed tables. The optional Python generators use the AGPL licensing option. See [Astrodienst’s licensing information](https://www.astro.com/swisseph/swephinfo_e.htm). This project’s choice of AGPL v3 does not determine the copyright status of computed facts or change third-party terms.
-- **Codex Visualize** supplies OpenAI’s wrapper in `outputs/planetary-positions.html` and the hosted motion chart module. The standalone file as a whole is excluded from the project’s AGPL grant. The original Nakshatra Lens source within it remains under AGPL v3. We have not verified permission to redistribute the wrapper or hosted code. Check the rights to these components separately before redistributing the file.
-
-The motion plot imports `https://persistent.oaistatic.com/plugins/visualize/charts/1.6.5/element.js` at runtime. If the path changes, the CDN fails or the browser blocks the import, the motion plot will be unavailable. The wheel, date controls and calculations continue to work locally.
+`outputs/planetary-positions.html` is self-contained. Its interface, styles, motion plot and storage are the project’s own AGPL code. The only third-party code it bundles is Astronomy Engine, with its MIT notice. It loads nothing at runtime. Links to references open external sites only when you follow them.
 
 The bibliography credits interpretive sources. It grants no rights to republish linked texts.
 
 ## Development tools
 
-The project uses the Codex Visualize renderer for the browser export and motion chart runtime. [Playwright](https://playwright.dev/) supports browser testing. The [package lock](../work/package-lock.json) records JavaScript dependency versions.
+[Playwright](https://playwright.dev/) supports browser testing. The [package lock](../work/package-lock.json) records JavaScript dependency versions.
 
 ## Project files
 
 - `outputs/planetary-positions.html`: ready-to-open browser application.
 - `work/planetary-positions.template.html`: editable interface source.
-- `work/planetary-positions.inline.html`: generated inline version.
-- `work/*.js` and `work/*.cjs`: calculations and chart rendering.
+- `work/build_visual.py`: builds the app and `work/planetary-positions.inline.html`, an untracked fragment for local previews.
+- `work/*.js` and `work/*.cjs`: calculations and chart rendering, including the motion plot in `work/motion-chart.js`.
 - `work/ephemeris.json` and supporting data: transit data and offline birth-place lookup.
 - `work/extended-transits.json` contains Swiss Ephemeris (Moshier, Lahiri and tropical) event times and additional monthly offsets. Events encode minutes from 1900-01-01 UTC and a sign plus event type. Lunar crossings use Astronomy Engine. Daily positions outside 2026–27 use Astronomy Engine with interpolated offsets, so small discrepancies can occur near stations and sign boundaries.

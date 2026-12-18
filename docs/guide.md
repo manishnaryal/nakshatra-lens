@@ -67,7 +67,7 @@ The standalone app saves profiles and reading preferences in local browser stora
 
 - **No saved profiles** — open the same HTML file in the same browser and browser profile used when saving. Check that you are outside private browsing and that local storage is available.
 - **Missing houses or readings** — check the exact birth time, coordinates and time zone, then select the Vedic and whole-sign options below.
-- **Motion plot missing** — check the internet connection and reload the page. Select a planet if **None** is active.
+- **Motion plot empty** — select a planet if **None** is active. The plot needs no internet connection.
 
 Cloning the repository does not restore saved profiles. The four walkthrough images use a fictional example.
 

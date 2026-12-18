@@ -26,5 +26,5 @@ git diff --cached --stat
 - [ ] Follow [Contributing](CONTRIBUTING.md) in a clean checkout. Test the committed browser copy, run the build and check that the export matches.
 - [ ] Confirm that a missing manual offset blocks timed charts, an explicit zero works, a selected city resolves the birth-date offset and an unknown city clears stale information.
 - [ ] Rerun the [longitude benchmark](docs/references.md#longitude-benchmark) when changing the position engine, reference data or date handling. Update the sample size, method and observed errors. Verify links and screenshot captions.
-- [ ] Check the [AGPL license](LICENSE), upstream notices and permission to redistribute all components, including the browser wrapper, data and loaded scripts. Make the matching source available to recipients and network users.
+- [ ] Check the [AGPL license](LICENSE), upstream notices and permission to redistribute all bundled components and data. Confirm that `work/check_export.py` passes, so the app loads no remote scripts. Make the matching source available to recipients and network users.
 - [ ] Review GitHub Actions results, description, topics and the intended visibility. For a hosted deployment, publish only the reviewed standalone page, test storage in a fresh browser and verify source access. Never deploy the development directory.

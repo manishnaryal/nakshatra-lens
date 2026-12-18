@@ -27,6 +27,8 @@ jobs:
       - run: npm ci --prefix work --ignore-scripts
       - run: npm test --prefix work
       - run: python -X utf8 work/build_visual.py
+      - name: The committed app matches the build
+        run: git diff --exit-code -- outputs/planetary-positions.html
       - run: python -X utf8 work/check_export.py
       - name: Test the browser copy with the runner's Chrome
         run: |

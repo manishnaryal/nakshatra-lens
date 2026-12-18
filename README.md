@@ -14,7 +14,7 @@
 ## Open the app
 
 1. [Download the project ZIP](https://github.com/manishnaryal/nakshatra-lens/archive/refs/heads/main.zip) and extract it. If you already have the project, open its folder.
-2. Double-click `outputs/planetary-positions.html` to launch it in your browser. No local server, Codex installation or build is required. The motion plot depends on a specific URL at `persistent.oaistatic.com`. If the URL changes or the CDN is unavailable, the plot will stop loading. The zodiac wheel and date controls still work.
+2. Double-click `outputs/planetary-positions.html` to launch it in your browser. No local server, internet connection or build is required. The file is self-contained: every chart, calculation and data table runs in your browser without contacting any server.
 3. In **Transits**, choose **Mercury** and set the date to **2 November 2026**. Find the red ℞ on the wheel. Select **Next direct start** below the chart to see when the planet resumes forward motion.
 
 ![Calendar with month and week markers and daily navigation](docs/calendar.png)
@@ -66,10 +66,10 @@ npm test --prefix work
 python -X utf8 work/build_visual.py
 ```
 
-Run `python -X utf8 work/check_export.py --refresh` after building to update the existing standalone HTML. This path requires no Codex plugin. See [contributing](CONTRIBUTING.md) for prerequisites and portable browser checks, and [release checks](RELEASE.md) for the privacy audit. Please use fictional examples in [bug reports and feature requests](https://github.com/manishnaryal/nakshatra-lens/issues/new/choose). Follow [SECURITY.md](SECURITY.md) for sensitive reports.
+The build writes the standalone app to `outputs/planetary-positions.html`. Run `python -X utf8 work/check_export.py` afterwards to confirm it has no network dependencies. See [contributing](CONTRIBUTING.md) for prerequisites and portable browser checks, and [release checks](RELEASE.md) for the privacy audit. Please use fictional examples in [bug reports and feature requests](https://github.com/manishnaryal/nakshatra-lens/issues/new/choose). Follow [SECURITY.md](SECURITY.md) for sensitive reports.
 
 ## License and attribution
 
 The original Nakshatra Lens source code is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (SPDX `AGPL-3.0-only`) and provided without warranty.
 
-**The standalone file `outputs/planetary-positions.html` as a whole is excluded from this AGPL grant.** It contains OpenAI’s Codex Visualize wrapper and loads a third-party chart module. This project does not grant redistribution rights for those components. The original application code embedded in the file remains AGPL-licensed. See [third-party notices](docs/references.md#third-party-notices).
+The standalone file `outputs/planetary-positions.html` is built entirely from this repository. Besides the project’s own AGPL code, it bundles Astronomy Engine (MIT) and GeoNames place data (CC BY 4.0), with their notices. See [third-party notices](docs/references.md#third-party-notices).
