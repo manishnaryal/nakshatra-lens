@@ -25,7 +25,10 @@ forbidden = re.compile(
     re.I,
 )
 patterns = {
-    "personal path": r"(?i)(?:\b[a-z]:[\\/](?!/)|/(?:Users|home)/[^/\s]+/)",
+    # A quoted OS user-directory root alone does not identify a user.
+    # Require a component for that case, while still flagging other drive paths.
+    "personal path": r"""(?i)(?:\b[a-z]:[\\/](?!/|Users[\\/]['"])(?=[^\s'"])|/(?:Users|home)/[^/\s'"]+)""",
+    "email address": r"(?i)\b[\w.+-]+@(?!users\.noreply\.github\.com\b)[\w.-]+\.[a-z]{2,}\b",
     "embedded birth details": r"""(?i)\b(?:birthDate|birthTime|birthPlace|dateOfBirth)["']?\s*[:=]\s*["'][^'"]+['"]""",
     "populated profiles": r"""(?i)\bprofiles["']?\s*:\s*\[\s*[\[{'"]""",
     "private key": r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----",
@@ -44,6 +47,10 @@ def scan(name, contents, revision):
     if b"\0" in contents:
         return
     text = html.unescape(contents.decode(errors="replace"))
+    # Retain the upstream MIT attribution verbatim in the app. Only the
+    # complete copyright line is exempt from the email check.
+    if name == "outputs/planetary-positions.html":
+        text = re.sub(r"(?m)^\s*Copyright \(c\) 2019-2023 Don Cross <cosinekitty[@]gmail\.com>\s*$", "", text)
     for label, pattern in patterns.items():
         if re.search(pattern, text):
             findings.add((revision, name, label))

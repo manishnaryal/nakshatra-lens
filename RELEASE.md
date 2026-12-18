@@ -19,6 +19,7 @@ git diff --cached --stat
 - [ ] Inspect screenshots, generated HTML, test fixtures, issue content and release archives. Check for local paths, names, email addresses, saved charts, API tokens, private keys and environment files. Use fictional dates and locations. Keep required third-party notices intact.
 - [ ] If credentials were committed, revoke or rotate them first. Follow [GitHub’s sensitive data removal guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository). Coordinate any history rewrite with collaborators and check other refs, clones, forks, caches and artifacts.
 - [ ] Check [GitHub email privacy settings](https://docs.github.com/en/account-and-profile/reference/email-addresses-reference) and the repository’s Git author settings before committing. A new email setting only affects new commits.
+- [ ] After a rewrite, verify branch and tag history in a fresh clone. Separately check whether old commit IDs still resolve on GitHub. A clean branch scan does not cover cached commits, old workflow runs, artifacts or other clones. Keep visibility private while deciding whether additional cleanup or a separate public repository is needed.
 
 ## Build and verify
 
