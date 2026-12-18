@@ -1,10 +1,16 @@
-# Astrology
+# Nakshatra Lens
 
-**Two people can look at the same sky and ask different questions.** An astronomer might ask, “When will Mercury appear to change direction?” An astrologer might ask, “What would be worth revisiting in my life right now?”
+Explore a birth chart, follow a planet through retrograde motion and see how a day’s transits fit into longer Vedic periods.
+
+[Open the app](#open-the-app) · [Load a birth profile](#create-or-load-a-birth-profile) · [Explore Vedic readings](#vedic-readings) · [Credits and references](#credits-resources-and-references)
 
 ## What is astrology?
 
+**Two people can look at the same sky and ask different questions.** An astronomer might ask, “When will Mercury appear to change direction?” An astrologer might ask, “What would be worth revisiting in my life right now?”
+
 Astrology is a tradition of interpreting the positions of the Sun, Moon and planets as symbols of human experiences. A **birth chart** maps the sky for a particular time and place. Astrologers divide that chart into twelve **houses**, each associated with a part of life, such as home, relationships or work. **Transits** show how the planets move through that chart over time.
+
+**Why Nakshatra Lens?** In Vedic astrology, a *nakshatra* is one of 27 divisions of the zodiac. The Moon’s position within its nakshatra at birth determines where your Vimshottari dasha timeline begins. Nakshatra Lens lets you follow that connection from the birth chart to the periods active on a date you choose.
 
 In Vedic astrology, also called *Jyotish*, you can look at a house from several angles. Which planets occupy it? Which cast an aspect, or *drishti*, from elsewhere in the chart? Which planet is associated with the current period of life, or *dasha*? This app lets you examine those questions together.
 
@@ -30,9 +36,14 @@ Start with a question you care about. Read the traditional theme, then choose a 
 
 **Try a one-week journal.** Before reading the chart, write down what is on your mind. Afterward, record one idea you want to try. At the end of the week, note what helped, what didn’t fit and what surprised you. Let your experience guide the next decision.
 
-[Open the app](#open-the-app) · [Load a birth profile](#create-or-load-a-birth-profile) · [Explore Vedic readings](#vedic-readings) · [Credits and references](#credits-resources-and-references)
-
 ## Open the app
+
+If you already have the project folder, skip straight to the HTML file below. For a fresh copy, open [manishnaryal/nakshatra-lens](https://github.com/manishnaryal/nakshatra-lens), choose **Code → Download ZIP** and extract the archive. If you use Git, you can clone the repository instead.
+
+```powershell
+git clone https://github.com/manishnaryal/nakshatra-lens.git
+Set-Location nakshatra-lens
+```
 
 Double-click [outputs/planetary-positions.html](outputs/planetary-positions.html) in File Explorer to open it in a browser. On Windows, you can also run this command in PowerShell from the project folder.
 
