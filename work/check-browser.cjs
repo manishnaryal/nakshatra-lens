@@ -16,6 +16,7 @@ async function smoke() {
     const frame = page.frameLocator('iframe');
     const control = id => frame.locator('#pc-' + id);
     await control('wheel').locator('svg').waitFor();
+    await control('motion-loading').filter({ hasText: 'chart URL may have changed' }).waitFor();
     await control('date').fill('2000-02-29');
     await control('next-day').click();
     assert.equal(await control('date').inputValue(), '2000-03-01');

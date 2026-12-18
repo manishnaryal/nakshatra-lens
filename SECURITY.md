@@ -4,7 +4,7 @@ Security fixes target the current `main` branch. Use the latest browser export w
 
 ## Report a vulnerability
 
-If GitHub shows **Security → Report a vulnerability**, [send a private report](https://github.com/manishnaryal/nakshatra-lens/security/advisories/new). If unavailable, ask [the maintainer](https://github.com/manishnaryal) for a private channel. A public request should contain only the request for contact.
+Use **Security → Report a vulnerability** to [send a private report](https://github.com/manishnaryal/nakshatra-lens/security/advisories/new). If you cannot access the form, ask [the maintainer](https://github.com/manishnaryal) for a private channel. A public request should contain only the request for contact.
 
 Include the commit, browser version, a minimal reproduction using invented data and the potential impact. Keep exploit details, real birth records, browser storage dumps, account identifiers and credentials out of public issues and pull requests.
 

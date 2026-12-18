@@ -286,7 +286,7 @@ function showInsights(c,b,h){
     const s=cycle(asc+k);return ['H'+(k+1)+' · '+shortSigns[s],...c.bav.map(line=>line[s]),c.sav[s]];
   }).concat([['Total',...c.bav.map(sum),sum(c.sav)]]));
   el(scores,'div','Raw Bhinnashtakavarga uses seven planets and the ascendant as contributors. Higher bindus traditionally suggest easier passage for that planet. Sarvashtakavarga totals all seven rows before reductions.');
-  link(scores,'Mehta · contribution tables, p. 10','https://storage.yandexcloud.net/j108/library/lahxrclh/M.S._Mehta_-_Ashtakvarga_-_concept_%26_application.pdf#page=10');
+  el(scores,'div','M. S. Mehta, Ashtakvarga: Concept and Application · contribution tables, p. 10 of the consulted scan.');
   const charts=section('vargas','D9 Navamsha and D10 Dashamsha · birth charts');
   const cells=el(charts,'div',undefined,'viz-grid');
   for(const div of [9,10]){
