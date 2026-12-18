@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,6 +27,8 @@ jobs:
       - run: npm test --prefix work
       - run: python -X utf8 work/build_visual.py
       - run: python -X utf8 work/check_export.py
-      - run: npx playwright install --with-deps chromium
-        working-directory: work
-      - run: npm run test:browser --prefix work
+      - name: Test the browser copy with the runner's Chrome
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          "$CHROME_PATH" --version
+          npm run test:browser --prefix work
