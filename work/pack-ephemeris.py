@@ -6,10 +6,12 @@ small signed integer residual. Each residual is encoded as one ASCII character.
 """
 from pathlib import Path
 import json
+import sys
 
 ROOT = Path(__file__).parent
 SOURCE = ROOT / 'ephemeris.json'
-TARGET = ROOT / 'ephemeris-packed.json'
+# An optional argument writes the packed file elsewhere, e.g. for a verification build.
+TARGET = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'ephemeris-packed.json'
 LONGITUDE_SCALE = 100_000
 SPEED_SCALE = 1_000_000
 CIRCLE = 360 * LONGITUDE_SCALE

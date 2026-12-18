@@ -58,7 +58,8 @@ The bibliography credits interpretive sources. It grants no rights to republish 
 
 - `outputs/planetary-positions.html`: ready-to-open browser application.
 - `work/planetary-positions.template.html`: editable interface source.
-- `work/build_visual.py`: builds the app and `work/planetary-positions.inline.html`, an untracked fragment for local previews.
-- `work/*.js` and `work/*.cjs`: calculations and chart rendering, including the motion plot in `work/motion-chart.js`.
+- `work/build_visual.py`: builds the app and `work/planetary-positions.inline.html`, an untracked fragment for local previews. `--out DIR` builds into another folder instead.
+- `work/check_export.py`: rebuilds into a temporary folder and fails unless the committed app matches it byte for byte, then checks that the page stays offline and that documentation links resolve.
+- `work/*.js` and `work/*.cjs`: calculations and chart rendering, including the motion plot in `work/motion-chart.js`, and browser storage with the one-time import of older saved profiles in `work/state-store.js`.
 - `work/ephemeris.json` and supporting data: transit data and offline birth-place lookup.
 - `work/extended-transits.json` contains Swiss Ephemeris (Moshier, Lahiri and tropical) event times and additional monthly offsets. Events encode minutes from 1900-01-01 UTC and a sign plus event type. Lunar crossings use Astronomy Engine. Daily positions outside 2026–27 use Astronomy Engine with interpolated offsets, so small discrepancies can occur near stations and sign boundaries.
