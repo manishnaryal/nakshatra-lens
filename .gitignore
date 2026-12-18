@@ -68,6 +68,7 @@
 !/work/birth-places-source.json
 !/work/package.json
 !/work/package-lock.json
+!/work/requirements.txt
 !/work/birth-time.cjs
 !/work/date-ticks.js
 !/work/decode-ephemeris.js

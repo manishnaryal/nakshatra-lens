@@ -28,3 +28,33 @@ git diff --cached --stat
 - [ ] Rerun the [longitude benchmark](docs/references.md#longitude-benchmark) when changing the position engine, reference data or date handling. Update the sample size, method and observed errors. Verify links and screenshot captions.
 - [ ] Check the [AGPL license](LICENSE), upstream notices and permission to redistribute all bundled components and data. Confirm that `work/check_export.py` passes, so the app loads no remote scripts. Make the matching source available to recipients and network users.
 - [ ] Review GitHub Actions results, description, topics and the intended visibility. For a hosted deployment, publish only the reviewed standalone page, test storage in a fresh browser and verify source access. Never deploy the development directory.
+
+## Access and monitoring
+
+- [ ] In repository settings, inspect **GitHub Apps**, collaborators, deploy keys and webhooks. For each app check installation scope and read/write grants. Record the review privately. Review the effect on other repositories before changing any account-wide grant.
+- [ ] Check secret scanning, push protection, private reporting, Dependabot alerts and automated security fixes. After merging, check **Insights → Dependency graph** for both `work/package-lock.json` and `work/requirements.txt`. Confirm the pinned `pysweph` version appears. Reproduce the [benchmark](docs/references.md#longitude-benchmark) before accepting a generator update.
+- [ ] Record the last completed historical scan when available. If the service does not expose it, scan a fresh full clone including branches and tags, the extracted ZIP, and available workflow logs and artifacts with redaction enabled. Review commit metadata separately. Record coverage and exceptions privately. An empty alerts list is insufficient evidence of a completed scan.
+
+## Recover a broken release
+
+The maintainer pauses distribution and records the affected SHA, symptoms and last tested revision. For a credential or data exposure, follow the privacy procedure above first. Do not republish a sensitive revision. For a functional regression, preserve user storage and reproduce the failure with fictional profiles in a disposable browser context.
+
+1. Clone into an empty directory. Check out the last tested full SHA with `git switch --detach <sha>`. Check the revision against the release record, including any known limitations. Use a revision that supports the affected storage format.
+2. Install the locked dependencies with `npm ci --prefix work --ignore-scripts`. Run the following checks in that disposable clone. Set up Chrome as described in [Contributing](CONTRIBUTING.md).
+
+   ```sh
+   python -X utf8 work/check_export.py
+   python -X utf8 work/build_visual.py
+   git diff --exit-code -- outputs/planetary-positions.html
+   python -X utf8 work/check_export.py
+   npm test --prefix work
+   npm run test:browser --prefix work
+   python -c "import hashlib,pathlib; print(hashlib.sha256(pathlib.Path('outputs/planetary-positions.html').read_bytes()).hexdigest())"
+   ```
+
+3. Compare the digest with the independently recorded good build. For a damaged download only, replace the damaged file from the verified revision. For a source regression, branch from current main and fix or selectively revert the offending change. Rebuild and add a regression test. Preserve newer privacy and storage safeguards.
+4. Submit a pull request. Require the usual passing `verify` check. After merge, download a fresh public archive and compare the extracted HTML with the rebuilt merge revision. Run the offline tests again. Record the SHA, digest, CI URL and outcome before resuming distribution. Keep branch protections in force.
+
+### Rehearsal
+
+In a disposable clone only, record the clean digest and append a harmless HTML comment to the exported file. Confirm the first export check fails on the altered bytes. Run the remaining commands above. The rebuilt digest must equal the original and the working tree must be clean. Stop if any other step fails. This drill exercises artifact recovery without publishing or touching real profiles.

@@ -25,7 +25,7 @@ Mean nodes are reported separately because their monthly reference data comes fr
 To reproduce the comparison, first install the JavaScript dependencies as described in [Contributing](../CONTRIBUTING.md). In a Python virtual environment, run the following from the repository root.
 
 ```sh
-python -m pip install pysweph==2.10.3.6
+python -m pip install -r work/requirements.txt
 python -X utf8 work/accuracy.py
 ```
 
@@ -34,7 +34,7 @@ The normal browser build uses the checked-in data. To regenerate the two transit
 ## Jyotish and traditional practices
 
 - P. V. R. Narasimha Rao, [Vedic Astrology: An Integrated Approach](https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf). Tables 6–7 cover sign rulers and friendships. See §7.2 and Table 16 for house and planet themes, §10.2 for drishti, §§16.2–16.3 for Vimshottari and [§§34.3–34.4](https://www.vedicastrologer.org/articles/vedic_astro_textbook.pdf#page=465) for practices and hymns.
-- M. S. Mehta, *Ashtakvarga: Concept and Application*, contribution tables for raw bindu counts, p. 10 of the consulted scan. Pagination may vary by edition. [Bibliographic record](https://books.google.com/books/about/Ashtakvarga_Concept_And_Application.html?id=sCq3MwAACAAJ).
+- M. S. Mehta, *Ashtakvarga: Concept and Application*. The [catalogue record](https://books.google.com/books/about/Ashtakvarga_Concept_And_Application.html?id=sCq3MwAACAAJ) lists Alpha Publication, 1999, ISBN 9788179480953. The locator for the raw bindu contribution tables is page 10 of the consulted scan. Its pagination has not been matched to the print edition.
 - Jatakaveda, [Shadbala — the six strengths](https://jatakaveda.com/library/study/shadbala/). Components, units and reference levels. Expand **Shadbala** in the app for the approximations used.
 - [Lal Kitab, English reference hosted by AstroSage](https://www.astrosage.com/lalkitab/lalkitab.pdf). Selected natal placement practices are adapted for whole-sign houses. Matches link to the relevant PDF page.
 - Sanskrit Documents, [Navagraha Stotra with meanings](https://sanskritdocuments.org/doc_z_misc_navagraha/navanew.html). Optional hymn verses associated with the nine grahas.
@@ -48,7 +48,18 @@ The project combines these references with its own wording, daily examples and r
 - **Swiss Ephemeris** by Astrodienst supplied the calculations behind the precomputed tables. The optional Python generators use the AGPL licensing option. See [Astrodienst’s licensing information](https://www.astro.com/swisseph/swephinfo_e.htm). This project’s choice of AGPL v3 does not determine the copyright status of computed facts or change third-party terms.
 `outputs/planetary-positions.html` is self-contained. Its interface, styles, motion plot and storage are the project’s own AGPL code. The only third-party code it bundles is Astronomy Engine, with its MIT notice. It loads nothing at runtime. Links to references open external sites only when you follow them.
 
-The bibliography credits interpretive sources. It grants no rights to republish linked texts.
+### What travels with a release
+
+| Component | Distribution and attribution |
+| --- | --- |
+| Project source and standalone HTML | AGPL-3.0-only. Keep the [license](../LICENSE), source link and notices. Distribute the matching source revision with the HTML or provide access to that revision alongside the download. |
+| Astronomy Engine | The browser file from the locked npm package is embedded intact, including the copyright and MIT permission notice. The export check compares the full upstream file. |
+| GeoNames | The source ZIP includes the selection description. The HTML credits GeoNames, links to CC BY 4.0 and identifies the selection and reformatting. |
+| Swiss Ephemeris and [pysweph](https://pypi.org/project/pysweph/) | The [optional Python manifest](../work/requirements.txt) pins the generator and benchmark dependency. The ZIP and HTML contain computed data. They ship neither the Python package nor Swiss Ephemeris binaries. Regeneration uses the AGPL option described in the [upstream manual](https://www.astro.com/swisseph/swephprg.htm). |
+| Interpretive references | The code implements numeric rules and short practice suggestions. The project links to reference works. It does not distribute book scans, PDF files, hymn translations or page images. The project license does not cover those works. Check permission separately before adding excerpts or illustrations. |
+| Development dependencies | Playwright and playwright-core (Apache-2.0) and optional fsevents (MIT) are recorded in the npm lockfile. Their installations stay outside the release. |
+
+For a specific revision, open its commit on GitHub and choose **Browse files** to get the corresponding sources. A moving branch link alone may describe a later build.
 
 ## Development tools
 

@@ -1,4 +1,5 @@
 import json, math
+from importlib.metadata import version
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 import swisseph as swe
@@ -37,7 +38,7 @@ start = datetime(2026,1,1,12,tzinfo=timezone.utc)
 count=730
 data = {'start':start.isoformat().replace('+00:00','Z'),'stepDays':1,'count':count,'bodies':NAMES,
         'tropical':[],'sidereal':[], 'events':{'tropical':[],'sidereal':[]},
-        'source':{'library':'Swiss Ephemeris '+swe.version,'backend':'Moshier','coordinates':'Geocentric ecliptic longitudes of date','sidereal':'Lahiri (SIDM_LAHIRI=1)','nodes':'Mean lunar node; Ketu = Rahu + 180 degrees','positionUnits':'degrees','speedUnits':'degrees/day','documentation':'https://www.astro.com/swisseph/swephprg.htm','package':'pysweph 2.10.3.6'}}
+        'source':{'library':'Swiss Ephemeris '+swe.version,'backend':'Moshier','coordinates':'Geocentric ecliptic longitudes of date','sidereal':'Lahiri (SIDM_LAHIRI=1)','nodes':'Mean lunar node; Ketu = Rahu + 180 degrees','positionUnits':'degrees','speedUnits':'degrees/day','documentation':'https://www.astro.com/swisseph/swephprg.htm','package':'pysweph '+version('pysweph')}}
 for day in range(count):
     jd=jd_utc(start+timedelta(days=day))
     for key,sid in [('tropical',False),('sidereal',True)]:

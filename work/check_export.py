@@ -64,7 +64,12 @@ network = {
 for label, pattern in network.items():
     if re.search(pattern, published):
         problems.append(f"Found a {label} in outputs/planetary-positions.html.")
-for notice in ["MIT License", "Don Cross", "geonames.org", "creativecommons.org/licenses/by/4.0/", "gnu.org/licenses/agpl-3.0"]:
+engine = root / "work/node_modules/astronomy-engine/astronomy.browser.min.js"
+if engine.read_text(encoding="utf-8") not in published:
+    problems.append("The bundled Astronomy Engine must retain the complete upstream file and notice.")
+for notice in ["MIT License", "Don Cross", "geonames.org", "selected and reformatted",
+               "Swiss Ephemeris by Astrodienst", "creativecommons.org/licenses/by/4.0/",
+               "gnu.org/licenses/agpl-3.0", "github.com/manishnaryal/nakshatra-lens"]:
     if notice not in published:
         problems.append(f"Missing notice in the published page: {notice}")
 
