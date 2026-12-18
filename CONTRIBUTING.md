@@ -17,7 +17,7 @@ python -X utf8 work/build_visual.py
 python -X utf8 work/check_export.py
 ```
 
-The build packs the ephemeris, embeds the modules and writes the self-contained app to `outputs/planetary-positions.html`. The check confirms that the page matches the build and makes no network requests. An optional untracked `work/preview.local.txt` can point to a local preview file that the build updates. See the [source map and data credits](docs/references.md#project-files).
+The build packs the ephemeris, embeds the modules and writes the self-contained app to `outputs/planetary-positions.html`. The check rebuilds the app in a temporary folder and fails unless `outputs/planetary-positions.html` matches it byte for byte, so a changed module, template or data file cannot pass with a stale page. It also confirms that the page makes no network requests. An optional untracked `work/preview.local.txt` can point to a local preview file that the build updates. See the [source map and data credits](docs/references.md#project-files).
 
 ## Change the app
 

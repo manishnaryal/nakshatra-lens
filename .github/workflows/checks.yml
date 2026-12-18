@@ -26,10 +26,13 @@ jobs:
       - run: python -X utf8 work/audit_repository.py
       - run: npm ci --prefix work --ignore-scripts
       - run: npm test --prefix work
+      - name: The committed app matches a fresh build byte for byte
+        run: python -X utf8 work/check_export.py
       - run: python -X utf8 work/build_visual.py
-      - name: The committed app matches the build
+      - name: The in-place build leaves the committed app unchanged
         run: git diff --exit-code -- outputs/planetary-positions.html
-      - run: python -X utf8 work/check_export.py
+      - name: Check again with the in-place build and local fragment
+        run: python -X utf8 work/check_export.py
       - name: Test the browser copy with the runner's Chrome
         run: |
           export CHROME_PATH="$(command -v google-chrome)"
