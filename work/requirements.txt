@@ -1,0 +1,2 @@
+# Optional reference calculations and data generation only.
+pysweph==2.10.3.6
