@@ -94,7 +94,10 @@ async function smoke() {
     // Fictional example profile in the packed tuple format.
     const example = ['birth-example', '2000-01-01', '12:00', 'London, United Kingdom', '51.50853', '-0.12574', '0', 'Europe/London', 'city'];
     const snapshot = { modelContent: { system: 'sidereal', tab: 'transit' }, privateContent: { nightReading: false } };
-    snapshot.privateContent.profiles = [example];
+    const second = [...example];
+    second[0] = 'birth-second';
+    second[1] = '2000-02-01';
+    snapshot.privateContent.profiles = [example, second];
     await first.page.evaluate(([key, value]) => { localStorage.clear(); localStorage.setItem(key, value); }, [previousKey, JSON.stringify(snapshot)]);
     await first.page.reload();
     await first.control('wheel').locator('svg').waitFor();
@@ -108,6 +111,7 @@ async function smoke() {
     await first.page.reload();
     await first.control('wheel').locator('svg').waitFor();
     assert.equal(await first.control('profile').locator('option[value="birth-example"]').count(), 0);
+    assert.equal(await first.control('profile').locator('option[value="birth-second"]').count(), 1);
     assert.equal(await first.page.evaluate(key => localStorage.getItem(key), previousKey), JSON.stringify(snapshot));
     // Clearing the current state does not bring the old snapshot back either.
     await first.page.evaluate(key => localStorage.removeItem(key), stateKey);

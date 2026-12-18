@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--history", action="store_true", help="Include all locally reachable commits")
+parser.add_argument("--messages-since", help="Check new commit messages after this base SHA for session links")
 args = parser.parse_args()
 
 
@@ -25,6 +26,7 @@ forbidden = re.compile(
     re.I,
 )
 patterns = {
+    "private session reference": r"(?im)^\s*Claude-Session\s*:|https?://(?:www\.)?claude\.ai/(?:code|chat)/[\w-]+",
     # A quoted OS user-directory root alone does not identify a user.
     # Require a component for that case, while still flagging other drive paths.
     "personal path": r"""(?i)(?:\b[a-z]:[\\/](?!/|Users[\\/]['"])(?=[^\s'"])|/(?:Users|home)/[^/\s'"]+)""",
@@ -65,6 +67,14 @@ for line in git("ls-files", "-s", "-z").decode().split("\0"):
     path = ROOT / name
     if path.is_file() and not path.is_symlink():
         scan(name, path.read_bytes(), "working tree")
+
+if args.messages_since:
+    if not re.fullmatch(r"[0-9a-fA-F]{40}", args.messages_since):
+        parser.error("--messages-since requires a full commit SHA")
+    for rev in git("rev-list", args.messages_since + "..HEAD").decode().splitlines():
+        message = git("show", "-s", "--format=%B", rev).decode(errors="replace")
+        if re.search(patterns["private session reference"], message):
+            findings.add((rev[:9], "commit message", "private session reference"))
 
 if args.history:
     checked = set()
