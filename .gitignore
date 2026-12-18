@@ -3,6 +3,12 @@
 /*
 !/.gitignore
 !/README.md
+!/docs/
+/docs/*
+!/docs/transits.png
+!/docs/calendar.png
+!/docs/birth-details.png
+!/docs/house-readings.png
 !/outputs/
 !/work/
 /outputs/*
