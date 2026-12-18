@@ -1,6 +1,14 @@
 {
+  "name": "nakshatra-lens",
+  "private": true,
+  "scripts": {
+    "test": "node --test checks.test.cjs",
+    "test:browser": "node check-browser.cjs"
+  },
   "dependencies": {
-    "astronomy-engine": "^2.1.19",
+    "astronomy-engine": "^2.1.19"
+  },
+  "devDependencies": {
     "playwright": "^1.56.1"
   }
 }

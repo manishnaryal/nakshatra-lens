@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a calculation, layout or browser problem
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional birth details. Remove personal data from screenshots. See SECURITY.md for sensitive reports.
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      description: Include the tab, date, zodiac and house system where relevant.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Expected and actual results
+      description: For calculations, include a reference or a worked example if available.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Browser, operating system and version
+    validations:
+      required: true

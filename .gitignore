@@ -1,10 +1,25 @@
-# Track only the runnable app and its build inputs. Profiles, exports, QA data,
-# downloaded dependencies and new files stay local unless explicitly reviewed.
+# Allow only reviewed app, documentation, test and automation files.
+# Profiles, exports and new files stay local by default.
 /*
 !/.gitignore
 !/README.md
+!/CONTRIBUTING.md
+!/SECURITY.md
+!/CODE_OF_CONDUCT.md
+!/.github/
+/.github/*
+!/.github/PULL_REQUEST_TEMPLATE.md
+!/.github/ISSUE_TEMPLATE/
+/.github/ISSUE_TEMPLATE/*
+!/.github/ISSUE_TEMPLATE/bug.yml
+!/.github/ISSUE_TEMPLATE/feature.yml
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/checks.yml
 !/docs/
 /docs/*
+!/docs/guide.md
+!/docs/references.md
 !/docs/transits.png
 !/docs/calendar.png
 !/docs/birth-details.png
@@ -14,6 +29,9 @@
 /outputs/*
 !/outputs/planetary-positions.html
 /work/*
+!/work/checks.test.cjs
+!/work/check-browser.cjs
+!/work/check_export.py
 !/work/planetary-positions.template.html
 !/work/build_visual.py
 !/work/export_visual.py

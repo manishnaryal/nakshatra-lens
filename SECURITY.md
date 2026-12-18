@@ -1,0 +1,16 @@
+# Security and privacy
+
+Security fixes target the current `main` branch. Use the latest browser export when reproducing an issue.
+
+## Report a vulnerability
+
+If GitHub shows **Security → Report a vulnerability**, [send a private report](https://github.com/manishnaryal/nakshatra-lens/security/advisories/new). If unavailable, ask [the maintainer](https://github.com/manishnaryal) for a private channel. A public request should contain only the request for contact.
+
+Include the commit, browser version, a minimal reproduction using invented data and the potential impact. Keep exploit details, real birth records, browser storage dumps, account identifiers and credentials out of public issues and pull requests.
+
+## Protect your data
+
+- The standalone app uses browser storage for settings, the current chart and saved profiles. Local storage is accessible to people using the same browser profile. Use a separate browser profile on shared devices.
+- Removing a saved profile leaves the current chart in the editor. Clearing browser storage can remove other saved charts too.
+- The motion plot loads third-party JavaScript. The chart and calendar can run without the network. Use a trusted copy of the HTML.
+- Git ignore rules help avoid accidental additions. They cannot protect data pasted into tracked files, screenshots or issue descriptions.

@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest an improvement to the chart or readings
+body:
+  - type: textarea
+    attributes:
+      label: What question are you trying to answer?
+      description: Use a fictional example and omit personal details.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How would the feature work?
+      description: Include the intended interaction and any calculation method or reference.
+    validations:
+      required: true
