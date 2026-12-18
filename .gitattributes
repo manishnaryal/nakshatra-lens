@@ -1,0 +1,2 @@
+# The committed app must match a fresh build byte for byte on every platform.
+outputs/planetary-positions.html text eol=lf

@@ -2,6 +2,7 @@
 # Profiles, exports and new files stay local by default.
 /*
 !/.gitignore
+!/.gitattributes
 !/README.md
 !/LICENSE
 !/RELEASE.md
