@@ -32,7 +32,7 @@ function renderHouseOverview(container, config) {
   const previousOpen=new Map([...container.querySelectorAll('details[data-house-section]')].map(node=>[node.dataset.houseSection,node.open]));
   const wrapper=create('div','table-responsive'),table=create('table','table table-sm pc-house-table');
   table.setAttribute('aria-label','House occupants, incoming drishti, individual planetary effects, combined daily-life interpretations, and optional traditional remedies');
-  const note=create('div','text-small text-muted','Traditional themes, not predictions or guaranteed remedies. Readings use interpretive rules. Strength measures capacity, not the likelihood of an event. Outer planets are listed, but interpretations use the nine grahas.');
+  const note=create('div','text-small text-muted','Traditional themes, not predictions or guaranteed remedies, and not medical, financial, legal or relationship advice. Readings use interpretive rules. Strength measures capacity, not the likelihood of an event. Outer planets are listed, but interpretations use the nine grahas.');
   note.dataset.houseOverviewNote='';
   const columns=create('colgroup');
   for(const name of ['house','occupants','incoming','effects','interpretation','remedies'])columns.appendChild(create('col','pc-column-'+name));

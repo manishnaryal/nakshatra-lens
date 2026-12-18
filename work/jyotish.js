@@ -301,7 +301,9 @@ function showInsights(c,b,h){
   const patterns=section('patterns','Yoga and dosha checks · '+c.patterns.length+' natal matches');
   if(c.patterns.length)table(patterns,['Pattern','Placement','Theme'],c.patterns.map(a=>[a.title,a.why,a.theme]));
   el(patterns,'div','Screens for Budha Aditya, Gaja Kesari, five Mahapurusha yogas, sign exchange, Manglik (H1/2/4/7/8/12 from ascendant, Moon or Venus) and Kala Sarpa. These are initial placement checks. Exceptions and cancellation rules vary by school and are excluded.');
+  el(patterns,'div','Dosha checks such as Manglik are not grounds for marriage or relationship decisions and are not medical, financial, legal or relationship advice.');
   const practices=section('lal','Remedy selection · '+c.lal.length+' Lal Kitab matches');
+  el(practices,'div','Remedies are optional cultural practices for reflection. They are not medical, financial, legal or relationship advice and do not replace a qualified professional.');
   el(practices,'div','One optional Vedic practice per house. The app ranks occupants, drishti sources and the house lord by period link (+4), combustion, debilitation and enemy sign (+2 each), lordship, retrograde motion and below-reference natal strength (+1 each). This ordering is an editorial choice.');
   el(practices,'div','Separate Lal Kitab matches use '+lalRules.length+' selected natal placement rules adapted to whole-sign houses. These are optional cultural practices. No full Lal Kitab assessment or outcome is implied.');
   for(const rule of c.lal)link(practices,names[rule.i]+' · H'+rule.h+' · '+rule.text+' (p. '+rule.page+')',rule.url);

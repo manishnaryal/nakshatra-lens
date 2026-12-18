@@ -51,6 +51,7 @@ In this fictional chart, no planet occupies H1. Four planets cast aspects on it.
 - **Birth time matters.** Without a time, the app estimates positions at noon UTC. Houses and divisional charts need an accurate time and location.
 - **Check older profiles.** Earlier versions could assume UTC when a manual offset was missing. Confirm the historical offset, including daylight saving. Enter `0` only for an actual UTC offset of zero.
 - **Calculations and interpretations have different limits.** Astronomical positions can be checked against observations. Research has not established astrology as a reliable predictor of life events. [Evidence and examples](docs/guide.md#where-does-science-come-in)
+- **Not professional advice.** Readings, dosha checks and remedies are for learning and reflection. They are not medical, financial, legal or relationship advice. Consult a qualified professional for decisions in those areas.
 - **Methods vary by tradition.** Shadbala is an estimate. Yoga, dosha and Lal Kitab coverage is selective. [Methods, sources and credits](docs/references.md)
 
 ## Development
