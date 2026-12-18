@@ -100,9 +100,23 @@ async function smoke() {
     await first.control('wheel').locator('svg').waitFor();
     assert.equal(await first.control('profile').locator('option[value="birth-example"]').count(), 1);
     assert.ok(await first.page.evaluate(key => localStorage.getItem(key) !== null, stateKey));
+    // Deleting the imported profile sticks: the previous key is never read again.
+    await first.control('profile').selectOption('birth-example');
+    await first.control('edit-birth').click();
+    await first.control('remove-profile').click();
+    await first.control('profile-status').filter({ hasText: 'Removed saved profile' }).waitFor();
+    await first.page.reload();
+    await first.control('wheel').locator('svg').waitFor();
+    assert.equal(await first.control('profile').locator('option[value="birth-example"]').count(), 0);
+    assert.equal(await first.page.evaluate(key => localStorage.getItem(key), previousKey), JSON.stringify(snapshot));
+    // Clearing the current state does not bring the old snapshot back either.
+    await first.page.evaluate(key => localStorage.removeItem(key), stateKey);
+    await first.page.reload();
+    await first.control('wheel').locator('svg').waitFor();
+    assert.equal(await first.control('profile').locator('option[value="birth-example"]').count(), 0);
     assert.deepEqual(first.problems, []);
     await migration.close();
-    console.log('Offline wheel, motion chart, date controls, natal calculations, saved profiles, migration and night reading passed.');
+    console.log('Offline wheel, motion chart, date controls, natal calculations, saved profiles, one-time migration and night reading passed.');
   } finally {
     await browser.close();
   }
